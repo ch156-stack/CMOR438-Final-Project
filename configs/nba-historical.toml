@@ -1,0 +1,22 @@
+[project]
+name = "NBA Team Analytics & Standings Predictor"
+
+[dataset]
+adapter = "nba_game_log"
+name = "FiveThirtyEight Historical NBA Elo"
+source = "https://github.com/fivethirtyeight/data/tree/master/nba-elo"
+license = "CC BY 4.0"
+path = "data/local/fivethirtyeight-nbaallelo.csv"
+observation_unit = "One team-season after 20 completed regular-season games"
+identifier = "snapshot_id"
+seasons = [2011, 2014, 2015]
+cutoff = 20
+scheduled_games = 82
+
+[tasks.regression]
+name = "Final regular-season wins"
+metric = "root_mean_squared_error"
+
+[split]
+# Required by the template config loader. This fixed baseline fits no parameters.
+test_fraction = 0.25
