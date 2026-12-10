@@ -53,6 +53,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="dsm-project")
     parser.add_argument("--config", default="configs/example.toml")
     commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("nba-baseline", help="summarize game-cutoff win forecasts")
     commands.add_parser("verify", help="verify the complete reference path")
     train = commands.add_parser("train-example", help="write an example model bundle")
     train.add_argument("--model", default="logistic_regression")
@@ -71,6 +72,24 @@ def main() -> None:
     configure_logging()
     if arguments.command == "verify":
         print(json.dumps(verify(arguments.config), indent=2, sort_keys=True))
+        return
+    if arguments.command == "nba-baseline":
+        config = load_config(arguments.config)
+        if config.dataset["adapter"] != "nba_game_log":
+            raise SystemExit("nba-baseline requires an NBA game-log configuration")
+        rows = load_project_dataset(config).observations
+        errors = rows["projected_wins"] - rows["final_wins"]
+        print(
+            json.dumps(
+                {
+                    "teams_by_season": rows.groupby("season").size().to_dict(),
+                    "cutoff": int(rows["games_played"].iloc[0]),
+                    "mae": float(errors.abs().mean()),
+                    "rmse": float(errors.pow(2).mean() ** 0.5),
+                },
+                indent=2,
+            )
+        )
         return
     if arguments.command == "train-example":
         config = load_config(arguments.config)

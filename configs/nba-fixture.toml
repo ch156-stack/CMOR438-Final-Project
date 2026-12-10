@@ -1,0 +1,22 @@
+[project]
+name = "NBA Team Analytics & Standings Predictor"
+
+[dataset]
+adapter = "nba_game_log"
+name = "Constructed NBA-style team game log"
+source = "Synthetic fixture maintained in this repository"
+license = "Constructed records"
+path = "data/fixtures/nba-game-log.csv"
+observation_unit = "One team-season after 20 completed regular-season games"
+identifier = "snapshot_id"
+seasons = [2024]
+cutoff = 20
+scheduled_games = 82
+
+[tasks.regression]
+name = "Final regular-season wins"
+metric = "root_mean_squared_error"
+
+[split]
+# Required by the template config loader. This fixed baseline fits no parameters.
+test_fraction = 0.25
