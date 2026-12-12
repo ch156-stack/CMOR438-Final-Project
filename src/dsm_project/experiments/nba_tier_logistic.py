@@ -1,0 +1,81 @@
+"""Compare registered softmax regression and its trusted reference."""
+
+import numpy as np
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import confusion_matrix, f1_score, log_loss
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+from dsm_project.algorithms.registry import create_student_algorithm
+from dsm_project.config import ProjectConfig
+from dsm_project.data import load_project_dataset
+from dsm_project.experiments.nba_split import development_seasons
+from dsm_project.experiments.nba_tier_baselines import (
+    TIERS,
+    game20_standings_predictions,
+)
+
+
+def evaluate_nba_tier_logistic(config: ProjectConfig) -> dict:
+    """Fit on training seasons and compare candidates on validation seasons."""
+    if config.dataset["adapter"] != "nba_espn":
+        raise ValueError("NBA conference-tier experiments require the ESPN adapter")
+    dataset = load_project_dataset(development_seasons(config))
+    rows = dataset.observations
+    train = rows.loc[rows["season"].isin(config.split["train_seasons"])]
+    validation = rows.loc[rows["season"].isin(config.split["validation_seasons"])]
+    task = dataset.tasks["classification"]
+    features = list(task.feature_columns)
+    target = task.target_column
+    actual = validation[target]
+    standings, _ = game20_standings_predictions(validation)
+    shared = validation["snapshot_id"].isin(standings)
+    standings_predictions = validation.loc[shared, "snapshot_id"].map(standings)
+    classes = sorted(TIERS)
+    prior = train[target].value_counts(normalize=True).reindex(classes, fill_value=0)
+    alpha = 0.1
+    candidates = {
+        "project_softmax": create_student_algorithm("softmax", alpha=alpha),
+        "reference_logistic": LogisticRegression(
+            C=1 / (len(train) * alpha), solver="lbfgs", tol=1e-12, max_iter=2000
+        ),
+    }
+    results = {}
+    for name, estimator in candidates.items():
+        pipeline = make_pipeline(StandardScaler(), estimator)
+        pipeline.fit(train[features], train[target])
+        probabilities = pipeline.predict_proba(validation[features])
+        predictions = pipeline.predict(validation[features])
+        results[name] = {
+            "log_loss": log_loss(actual, probabilities, labels=classes),
+            "macro_f1": f1_score(
+                actual, predictions, labels=list(TIERS), average="macro"
+            ),
+            "shared_macro_f1": f1_score(
+                actual.loc[shared],
+                predictions[shared.to_numpy()],
+                labels=list(TIERS),
+                average="macro",
+            ),
+            "confusion_matrix": confusion_matrix(
+                actual, predictions, labels=list(TIERS)
+            ).tolist(),
+        }
+    return {
+        "training_rows": len(train),
+        "validation_rows": len(validation),
+        "shared_rows": int(shared.sum()),
+        "reserved_test_seasons": config.split["test_seasons"],
+        "tier_order": TIERS,
+        "alpha": alpha,
+        "frequency_log_loss": log_loss(
+            actual, np.tile(prior, (len(actual), 1)), labels=classes
+        ),
+        "standings_shared_macro_f1": f1_score(
+            actual.loc[shared],
+            standings_predictions,
+            labels=list(TIERS),
+            average="macro",
+        ),
+        "candidates": results,
+    }
