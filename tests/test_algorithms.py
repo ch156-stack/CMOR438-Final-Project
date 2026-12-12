@@ -59,6 +59,7 @@ def test_student_registry_exposes_only_explicit_implementations() -> None:
         "bagged_tree",
         "batch_linear_regression",
         "gini_tree",
+        "nearest_neighbors",
         "ridge_wins",
         "softmax",
     )

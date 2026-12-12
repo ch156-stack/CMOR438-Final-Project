@@ -4,6 +4,7 @@ import numpy as np
 from sklearn.ensemble import BaggingClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import confusion_matrix, f1_score, log_loss
+from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier
@@ -30,8 +31,18 @@ def evaluate_nba_tier_bagging(config: ProjectConfig) -> dict:
     return _evaluate_nba_tiers(config, include_trees=True, include_bagging=True)
 
 
+def evaluate_nba_tier_knn(config: ProjectConfig) -> dict:
+    return _evaluate_nba_tiers(
+        config, include_trees=True, include_bagging=True, include_knn=True
+    )
+
+
 def _evaluate_nba_tiers(
-    config: ProjectConfig, *, include_trees: bool, include_bagging: bool = False
+    config: ProjectConfig,
+    *,
+    include_trees: bool,
+    include_bagging: bool = False,
+    include_knn: bool = False,
 ) -> dict:
     """Fit on training seasons and compare candidates on validation seasons."""
     if config.dataset["adapter"] != "nba_espn":
@@ -80,6 +91,20 @@ def _evaluate_nba_tiers(
                 **bagging_settings,
             ),
         )
+    knn_settings = {"n_neighbors": 9}
+    if include_knn:
+        candidates.update(
+            project_knn=make_pipeline(
+                StandardScaler(),
+                create_student_algorithm("nearest_neighbors", **knn_settings),
+            ),
+            reference_knn=make_pipeline(
+                StandardScaler(),
+                KNeighborsClassifier(
+                    algorithm="brute", metric="euclidean", **knn_settings
+                ),
+            ),
+        )
     results = {}
     for name, pipeline in candidates.items():
         pipeline.fit(train[features], train[target])
@@ -109,6 +134,7 @@ def _evaluate_nba_tiers(
         "alpha": alpha,
         **({"tree_settings": tree_settings} if include_trees else {}),
         **({"bagging_settings": bagging_settings} if include_bagging else {}),
+        **({"knn_settings": knn_settings} if include_knn else {}),
         "frequency_log_loss": log_loss(
             actual, np.tile(prior, (len(actual), 1)), labels=classes
         ),
