@@ -7,6 +7,7 @@ from typing import Any
 
 from dsm_project.algorithms.linear import BatchLinearRegressor
 from dsm_project.algorithms.student.bagging import BaggedTreeClassifier
+from dsm_project.algorithms.student.kmeans import LloydKMeans
 from dsm_project.algorithms.student.linear_svm import LinearSVMClassifier
 from dsm_project.algorithms.student.neighbors import NearestNeighborsClassifier
 from dsm_project.algorithms.student.neural import CompactNeuralClassifier
@@ -28,6 +29,7 @@ STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
     "nearest_neighbors": NearestNeighborsClassifier,
     "linear_svm": LinearSVMClassifier,
     "compact_neural": CompactNeuralClassifier,
+    "lloyd_kmeans": LloydKMeans,
 }
 
 
