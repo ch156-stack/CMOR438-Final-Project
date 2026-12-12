@@ -7,6 +7,7 @@ from sklearn.metrics import confusion_matrix, f1_score, log_loss
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+from sklearn.svm import LinearSVC
 from sklearn.tree import DecisionTreeClassifier
 
 from dsm_project.algorithms.registry import create_student_algorithm
@@ -37,12 +38,23 @@ def evaluate_nba_tier_knn(config: ProjectConfig) -> dict:
     )
 
 
+def evaluate_nba_tier_svm(config: ProjectConfig) -> dict:
+    return _evaluate_nba_tiers(
+        config,
+        include_trees=True,
+        include_bagging=True,
+        include_knn=True,
+        include_svm=True,
+    )
+
+
 def _evaluate_nba_tiers(
     config: ProjectConfig,
     *,
     include_trees: bool,
     include_bagging: bool = False,
     include_knn: bool = False,
+    include_svm: bool = False,
 ) -> dict:
     """Fit on training seasons and compare candidates on validation seasons."""
     if config.dataset["adapter"] != "nba_espn":
@@ -105,13 +117,30 @@ def _evaluate_nba_tiers(
                 ),
             ),
         )
+    svm_settings = {"C": 0.1}
+    if include_svm:
+        candidates.update(
+            project_svm=make_pipeline(
+                StandardScaler(), create_student_algorithm("linear_svm", **svm_settings)
+            ),
+            reference_svm=make_pipeline(
+                StandardScaler(),
+                LinearSVC(
+                    loss="hinge",
+                    dual=True,
+                    random_state=438,
+                    tol=1e-8,
+                    max_iter=10000,
+                    **svm_settings,
+                ),
+            ),
+        )
     results = {}
     for name, pipeline in candidates.items():
         pipeline.fit(train[features], train[target])
-        probabilities = pipeline.predict_proba(validation[features])
+
         predictions = pipeline.predict(validation[features])
         results[name] = {
-            "log_loss": log_loss(actual, probabilities, labels=classes),
             "macro_f1": f1_score(
                 actual, predictions, labels=list(TIERS), average="macro"
             ),
@@ -125,6 +154,9 @@ def _evaluate_nba_tiers(
                 actual, predictions, labels=list(TIERS)
             ).tolist(),
         }
+        if hasattr(pipeline, "predict_proba"):
+            probabilities = pipeline.predict_proba(validation[features])
+            results[name]["log_loss"] = log_loss(actual, probabilities, labels=classes)
     return {
         "training_rows": len(train),
         "validation_rows": len(validation),
@@ -135,6 +167,7 @@ def _evaluate_nba_tiers(
         **({"tree_settings": tree_settings} if include_trees else {}),
         **({"bagging_settings": bagging_settings} if include_bagging else {}),
         **({"knn_settings": knn_settings} if include_knn else {}),
+        **({"svm_settings": svm_settings} if include_svm else {}),
         "frequency_log_loss": log_loss(
             actual, np.tile(prior, (len(actual), 1)), labels=classes
         ),
