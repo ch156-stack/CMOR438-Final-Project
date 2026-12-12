@@ -43,3 +43,29 @@ uv run dsm-project --config configs/nba-historical.toml nba-baseline
 This command scores the fixed win-rate formula across all configured seasons.
 The aggregate describes this sample. Chronological model selection and held-out
 evaluation will use separate season partitions.
+
+## NBA supervised development comparison
+
+[Project task #11](https://github.com/ch156-stack/CMOR438-Final-Project/issues/11)
+tracks the registered wins estimator and its verification.
+
+Run the comparison with the historical CSV in place.
+
+```bash
+uv run dsm-project --config configs/nba-historical.toml nba-experiment
+```
+
+The initial development configuration trains on 2010–11, validates on
+2013–14, and reserves 2014–15. Season identifiers use the ending year. This
+comparison builds snapshots only for training and validation, fits each
+scaler on training rows, and emits per-team validation predictions and MAE
+and RMSE for all candidates. It compares the template's batch-gradient
+exemplar with scikit-learn least squares, win-rate extrapolation, and a
+training-mean forecast. The registered project ridge estimator and the
+scikit-learn Ridge reference both use a fixed alpha of 1 on scaled features.
+The ridge penalty shrinks slopes while leaving the intercept unpenalized.
+
+The earlier descriptive baseline included 2014–15. The reserved season can
+support a later candidate comparison, but a strictly untouched final audit
+would need an additional season with suitable coverage. Historical
+classification requires separately reconciled conference labels.

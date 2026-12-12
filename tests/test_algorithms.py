@@ -55,7 +55,7 @@ def test_estimators_reject_use_before_fit() -> None:
 
 
 def test_student_registry_exposes_only_explicit_implementations() -> None:
-    assert registered_student_algorithms() == ("batch_linear_regression",)
+    assert registered_student_algorithms() == ("batch_linear_regression", "ridge_wins")
     estimator = create_student_algorithm(
         "batch_linear_regression", learning_rate=0.05
     )

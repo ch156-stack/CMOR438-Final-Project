@@ -16,6 +16,7 @@ from dsm_project.experiments import (
     run_clustering_example,
     run_pca_example,
 )
+from dsm_project.experiments.nba import evaluate_nba_wins
 from dsm_project.monitoring import configure_logging
 from dsm_project.service import create_app
 
@@ -54,6 +55,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--config", default="configs/example.toml")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("nba-baseline", help="summarize game-cutoff win forecasts")
+    commands.add_parser("nba-experiment", help="compare NBA wins models on validation")
     commands.add_parser("verify", help="verify the complete reference path")
     train = commands.add_parser("train-example", help="write an example model bundle")
     train.add_argument("--model", default="logistic_regression")
@@ -72,6 +74,10 @@ def main() -> None:
     configure_logging()
     if arguments.command == "verify":
         print(json.dumps(verify(arguments.config), indent=2, sort_keys=True))
+        return
+    if arguments.command == "nba-experiment":
+        report = evaluate_nba_wins(load_config(arguments.config))
+        print(json.dumps(report, indent=2))
         return
     if arguments.command == "nba-baseline":
         config = load_config(arguments.config)
