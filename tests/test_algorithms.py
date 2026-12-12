@@ -56,6 +56,7 @@ def test_estimators_reject_use_before_fit() -> None:
 
 def test_student_registry_exposes_only_explicit_implementations() -> None:
     assert registered_student_algorithms() == (
+        "bagged_tree",
         "batch_linear_regression",
         "gini_tree",
         "ridge_wins",

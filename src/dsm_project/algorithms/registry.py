@@ -6,6 +6,7 @@ from collections.abc import Callable
 from typing import Any
 
 from dsm_project.algorithms.linear import BatchLinearRegressor
+from dsm_project.algorithms.student.bagging import BaggedTreeClassifier
 from dsm_project.algorithms.student.ridge import RidgeWinsRegressor
 from dsm_project.algorithms.student.softmax import SoftmaxClassifier
 from dsm_project.algorithms.student.tree import GiniTreeClassifier
@@ -20,6 +21,7 @@ STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
     "ridge_wins": RidgeWinsRegressor,
     "softmax": SoftmaxClassifier,
     "gini_tree": GiniTreeClassifier,
+    "bagged_tree": BaggedTreeClassifier,
 }
 
 
