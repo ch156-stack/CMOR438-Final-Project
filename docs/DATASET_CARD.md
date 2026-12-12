@@ -58,6 +58,8 @@ The CSV does not supply conference rank, player statistics or team box-score inp
 
 ## Historical top-six boundary audit
 
+This records the original binary target investigation. The current classification target is defined in the conference tier label audit below.
+
 Counted wins from the downloaded FiveThirtyEight CSV after selecting NBA regular-season rows. For this audit, mapped historical team codes to East or West and confirmed 15 teams per conference in each season. Compared sixth and seventh by regular-season wins. All three seasons had 82 games per team, so win counts and winning percentages induce the same order at the threshold.
 
 | Season | East cut line | West cut line | Tie across sixth and seventh |
@@ -69,3 +71,64 @@ Counted wins from the downloaded FiveThirtyEight CSV after selecting NBA regular
 Official checks used the [2011 NBA final-day scoreboard](https://www.nba.com/games?date=2011-04-13), [Dallas’s 2011 Portland recap](https://www.nba.com/mavs/2011-revisited), and NBA Communications’ [2014](https://pr.nba.com/nba-draft-2014-order-of-selection/) and [2015](https://pr.nba.com/2015-nba-draft-ties-order/) regular-season records. The draft releases corroborate win-loss totals. Their draft-order tiebreaks were not used. The archived NBA conference standings pages did not expose historical rank rows in this review, and the official cross-check for 2010–11 was partial.
 
 The NBA [changed its playoff seeding rules for 2015–16](https://pr.nba.com/nba-playoff-seeding-changes/). Our target is membership among the six best regular-season conference records, using the applicable standings tiebreak if a tie crosses sixth and seventh. The audited win totals uniquely determine that membership in these seasons. Exact rank within ties requires additional evidence. Validate the season-specific conference mapping and reconcile the complete official records before generating training labels. If an expanded season has an unresolved cutoff tie, leave its labels pending rather than breaking the tie alphabetically or using draft or playoff order.
+
+### Issue #13 · 2013–14 full-season reconciliation
+
+All 30 game-log win totals matched the regular-season records published by [NBA Communications](https://pr.nba.com/nba-draft-2014-order-of-selection/). The release was used to verify records. Conference membership was cross-checked against the [archived final conference tables](https://www.shrpsports.com/nba/stand/2014finalcnf.htm). In the FiveThirtyEight source, `CHA` is the Charlotte Bobcats and `NOP` is the New Orleans Pelicans for this season.
+
+The game log contains 2,460 regular-season team-game rows, 82 per team, with no duplicate team/game keys. The conference cross-check yields 15 teams in each conference. Under the product's regular-season record definition, there are six positive labels per conference:
+
+- **East:** Indiana, Miami, Toronto, Chicago, Washington, Brooklyn. Sixth and seventh are separated by 44 versus 43 wins.
+- **West:** San Antonio, Oklahoma City, LA Clippers, Houston, Portland, Golden State. Sixth and seventh are separated by 51 versus 50 wins.
+
+Ties within the top six leave binary membership unchanged. Neither conference requires a sixth-place tiebreak. This verifies 12 positive and 18 negative label assignments for 2013–14. The remaining configured seasons are reconciled below.
+
+### Issue #13 · 2010–11 and 2014–15 reconciliation
+
+Compared all 30 team records and conference assignments in each season to the archived conference tables for [2010–11](https://www.shrpsports.com/nba/stand/2011finalcnf.htm) and [2014–15](https://www.shrpsports.com/nba/stand/2015finalcnf.htm). Cross-checked the 2010–11 records with the [mirrored NBA media guide's year in review](https://www.yumpu.com/en/document/view/4388312/media-guide-nbacom) and the 2014–15 records with [NBA Communications](https://pr.nba.com/2015-nba-draft-ties-order/). Use regular-season records and conference membership to determine the label. Draft draws and historical playoff seeds have different rules.
+
+Both seasons matched all 30 records, with 82 games per team, unique team/game keys, and reciprocal opponent rows in the source. In 2010–11, `NJN` is New Jersey and `NOH` is New Orleans. In 2014–15, `CHO` is Charlotte and `NOP` is New Orleans. Neither conference in either season has a sixth-place boundary tie.
+
+| Season | Conference | Verified top six by membership | Sixth vs. seventh wins |
+| --- | --- | --- | --- |
+| 2010–11 | East | CHI, MIA, BOS, ORL, ATL, NYK | 42 vs. 41 |
+| 2010–11 | West | SAS, LAL, DAL, OKC, DEN, POR | 48 vs. 46 |
+| 2014–15 | East | ATL, CLE, CHI, TOR, WAS, MIL | 41 vs. 40 |
+| 2014–15 | West | GSW, HOU, LAC, MEM, SAS, POR | 51 vs. 50 |
+
+Across all three configured seasons, this gives 90 reconciled team-seasons with 36 positive and 54 negative labels. These checks establish label membership for the historical development sample. They do not qualify 2014–15 as an untouched final evaluation season. Use the published records for audit references and derive game counts and wins from the documented local source.
+
+## Recent-season source audit · 2016–17 through 2025–26
+
+Audited the SportsDataverse releases for ESPN [team box scores](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_team_boxscores), [standings](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_standings), and [schedules](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_schedules) on December 12, 2026. The audit used downloaded CSVs. Reconciliation below compares the published ESPN-derived feeds. Independent NBA standings checks and upstream reuse and redistribution permissions are pending.
+
+Selected regular-season rows, required both team IDs to appear in the season standings, and excluded the NBA Cup finals (ESPN game IDs `401607495`, `401734908`, and `401809839`). The [NBA documents Cup results](https://www.nba.com/news/history-emirates-nba-cup-winners-index) and [explains the Cup final's regular-season treatment](https://www.nba.com/news/starting-5-dec-16-2025). Retained box-score rows had unique team/game keys and reciprocal opponents and scores. The table counts games once each.
+
+| Seasons | Games per season after score recovery | Games per team | Records reconciled per season |
+| --- | ---: | ---: | ---: |
+| 2016–17, 2017–18 | 1,230 | 82 | 30 of 30 |
+| 2018–19 | 1,230 | 82 | 30 of 30 |
+| 2019–20 | 1,059 | 64–75 | 30 of 30 |
+| 2020–21 | 1,080 | 72 | 30 of 30 |
+| 2021–22 through 2025–26 | 1,230 | 82 | 30 of 30 |
+
+The box-score releases omit one game each in 2016–17 and 2017–18. Completed schedule rows supplied the scores for New York 139 at Atlanta 142 (2017-01-29, `400900132`) and Brooklyn 105 at Boston 108 (2017-12-31, `400975285`). Adding those results in memory reconciled all wins and losses. Schedule recovery leaves the two detailed box scores missing. Before using possession or style features, check coverage within the first 20 games and resolve any missing inputs.
+
+Six conferences have a tie across sixth and seventh by exact regular-season win percentage. Verify the applicable standings tiebreak before assigning those labels.
+
+| Season | Conference | Teams at the cutoff |
+| --- | --- | --- |
+| 2016–17 | East | Indiana and Milwaukee |
+| 2017–18 | East | Miami and Milwaukee |
+| 2018–19 | East | Brooklyn and Orlando |
+| 2020–21 | West | Dallas and LA Lakers |
+| 2023–24 | East | Indiana and Orlando |
+| 2023–24 | West | New Orleans and Phoenix |
+
+Eight 82-game seasons are candidates for the current final-wins scope. Keep both shortened seasons outside that scope unless the product contract and evaluation define how to handle schedule length. Select whole-season development and final evaluation boundaries before running expanded experiments. This audit reconciled source records and did not run model evaluation.
+
+### Conference tier label audit
+
+For the three-tier classification target, rank teams within each conference by exact final regular-season win percentage, then by exact average scoring margin for equal records. Compute margin as (points scored minus points allowed) divided by games played. Positions 1–5 are top tier, 6–10 middle tier, and 11–15 bottom tier. These are project-defined performance tiers. Final records and scoring margins are used for labels only. Game-20 features must be calculated from the first 20 completed games.
+
+The downloaded standings contained all inputs for the ten audited seasons. Four fifth/sixth ties in the eight full-length seasons were resolved by average scoring margin. There were two more fifth/sixth ties in the shortened seasons. No conference had a tenth/eleventh win-percentage tie, and no cutoff pair was tied on both criteria. If a future season has a tie on both criteria at a tier boundary, require an explicit policy before assigning those labels.

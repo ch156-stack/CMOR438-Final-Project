@@ -1,0 +1,22 @@
+[project]
+name = "NBA Team Analytics & Standings Predictor"
+
+[dataset]
+adapter = "nba_espn"
+name = "SportsDataverse ESPN NBA team box scores and standings"
+source = "https://github.com/sportsdataverse/sportsdataverse-data/releases"
+license = "Upstream reuse and redistribution permissions pending verification"
+path = "data/local/espn"
+observation_unit = "One team-season after 20 completed regular-season games"
+identifier = "snapshot_id"
+seasons = [2017, 2018, 2019, 2022, 2023, 2024, 2025, 2026]
+
+[tasks.classification]
+name = "Final regular-season conference tier"
+metric = "log_loss"
+
+[split]
+test_fraction = 0.25
+train_seasons = [2017, 2018, 2019, 2022]
+validation_seasons = [2023, 2024]
+test_seasons = [2025, 2026]
