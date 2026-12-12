@@ -17,6 +17,7 @@ from dsm_project.experiments import (
     run_pca_example,
 )
 from dsm_project.experiments.nba import evaluate_nba_wins
+from dsm_project.experiments.nba_tier_baselines import evaluate_nba_tier_baselines
 from dsm_project.monitoring import configure_logging
 from dsm_project.service import create_app
 
@@ -56,6 +57,9 @@ def build_parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("nba-baseline", help="summarize game-cutoff win forecasts")
     commands.add_parser("nba-experiment", help="compare NBA wins models on validation")
+    commands.add_parser(
+        "nba-tier-baselines", help="evaluate NBA tier baselines on validation"
+    )
     commands.add_parser("verify", help="verify the complete reference path")
     train = commands.add_parser("train-example", help="write an example model bundle")
     train.add_argument("--model", default="logistic_regression")
@@ -78,6 +82,13 @@ def main() -> None:
     if arguments.command == "nba-experiment":
         report = evaluate_nba_wins(load_config(arguments.config))
         print(json.dumps(report, indent=2))
+        return
+    if arguments.command == "nba-tier-baselines":
+        print(
+            json.dumps(
+                evaluate_nba_tier_baselines(load_config(arguments.config)), indent=2
+            )
+        )
         return
     if arguments.command == "nba-baseline":
         config = load_config(arguments.config)

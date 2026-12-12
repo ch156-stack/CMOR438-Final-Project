@@ -3,6 +3,7 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
+from itertools import groupby
 from typing import Literal
 
 ConferenceTier = Literal["top", "middle", "bottom"]
@@ -33,18 +34,33 @@ def assign_conference_tiers(
     records: Sequence[FinalTeamRecord],
 ) -> dict[str, ConferenceTier]:
     """Assign tiers for one complete conference in one season."""
-    if len(records) != 15 or len({record.team_id for record in records}) != 15:
+    rankings = {record.team_id: record.ranking_key() for record in records}
+    if len(rankings) != len(records):
         raise ValueError("Expected 15 distinct teams in one conference")
+    assigned, boundaries = rank_conference_tiers(rankings)
+    if boundaries:
+        raise ValueError(
+            f"Exact tie across conference tier boundary at rank {boundaries[0]}"
+        )
+    return assigned
 
-    ranked = sorted(
-        ((record.ranking_key(), record.team_id) for record in records),
-        key=lambda entry: entry[0],
-        reverse=True,
-    )
-    for boundary in (5, 10):
-        if ranked[boundary - 1][0] == ranked[boundary][0]:
-            raise ValueError(
-                f"Exact tie across conference tier boundary at rank {boundary}"
-            )
 
-    return {team_id: _TIERS[index // 5] for index, (_, team_id) in enumerate(ranked)}
+def rank_conference_tiers(
+    rankings: dict[str, tuple[Fraction, Fraction]],
+) -> tuple[dict[str, ConferenceTier], list[int]]:
+    """Assign unambiguous tiers and report boundaries crossed by tied teams."""
+    if len(rankings) != 15:
+        raise ValueError("Expected 15 distinct teams in one conference")
+    ordered = sorted(rankings, key=rankings.__getitem__, reverse=True)
+    assigned: dict[str, ConferenceTier] = {}
+    boundaries = []
+    start = 0
+    for _, tied in groupby(ordered, key=rankings.__getitem__):
+        teams = list(tied)
+        end = start + len(teams)
+        if start // 5 == (end - 1) // 5:
+            assigned.update(dict.fromkeys(teams, _TIERS[start // 5]))
+        else:
+            boundaries.extend(rank for rank in (5, 10) if start < rank < end)
+        start = end
+    return assigned, boundaries
