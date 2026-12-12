@@ -18,7 +18,10 @@ from dsm_project.experiments import (
 )
 from dsm_project.experiments.nba import evaluate_nba_wins
 from dsm_project.experiments.nba_tier_baselines import evaluate_nba_tier_baselines
-from dsm_project.experiments.nba_tier_logistic import evaluate_nba_tier_logistic
+from dsm_project.experiments.nba_tier_logistic import (
+    evaluate_nba_tier_logistic,
+    evaluate_nba_tier_tree,
+)
 from dsm_project.monitoring import configure_logging
 from dsm_project.service import create_app
 
@@ -64,6 +67,9 @@ def build_parser() -> argparse.ArgumentParser:
     commands.add_parser(
         "nba-tier-logistic", help="evaluate NBA tier logistic regression"
     )
+    commands.add_parser(
+        "nba-tier-tree", help="compare NBA tier trees and logistic regression"
+    )
     commands.add_parser("verify", help="verify the complete reference path")
     train = commands.add_parser("train-example", help="write an example model bundle")
     train.add_argument("--model", default="logistic_regression")
@@ -86,6 +92,11 @@ def main() -> None:
     if arguments.command == "nba-experiment":
         report = evaluate_nba_wins(load_config(arguments.config))
         print(json.dumps(report, indent=2))
+        return
+    if arguments.command == "nba-tier-tree":
+        print(
+            json.dumps(evaluate_nba_tier_tree(load_config(arguments.config)), indent=2)
+        )
         return
     if arguments.command == "nba-tier-logistic":
         print(
