@@ -69,3 +69,18 @@ The earlier descriptive baseline included 2014–15. The reserved season can
 support a later candidate comparison, but a strictly untouched final audit
 would need an additional season with suitable coverage. Historical
 classification requires separately reconciled conference labels.
+
+### Local conference-tier dataset
+
+`configs/nba-tiers.toml` loads the ESPN-derived exports audited in
+`docs/DATASET_CARD.md`. Place the audited files under `data/local/espn/`
+using the names `team_box_<ending year>.csv` and
+`standings_<ending year>.csv`. The 2017 and 2018 score recoveries also use
+`schedule_2017.csv` and `schedule_2018.csv` when needed. Keep these exports
+local while reuse and redistribution permissions are pending.
+
+The configured classification inputs are game-20 wins and mean scoring margin.
+The adapter derives `conference_tier` separately from the season-end standings.
+Use the declared chronological season partitions for tier model development.
+The template's generic supervised runner uses random row splits and is unsuitable
+for this dataset.
