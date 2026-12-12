@@ -20,3 +20,6 @@ metric = "root_mean_squared_error"
 [split]
 # Required by the template config loader. This fixed baseline fits no parameters.
 test_fraction = 0.25
+train_seasons = [2011]
+validation_seasons = [2014]
+test_seasons = [2015]
