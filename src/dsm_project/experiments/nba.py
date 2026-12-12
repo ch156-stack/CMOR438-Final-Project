@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
 from typing import Any
 
 import numpy as np
@@ -13,30 +12,17 @@ from sklearn.preprocessing import StandardScaler
 from dsm_project.algorithms.registry import create_student_algorithm
 from dsm_project.config import ProjectConfig
 from dsm_project.data import load_project_dataset
+from dsm_project.experiments.nba_split import development_seasons
 
 
 def evaluate_nba_wins(config: ProjectConfig) -> dict[str, Any]:
     """Compare fixed candidates on validation seasons and seal the test seasons."""
     if config.dataset["adapter"] != "nba_game_log":
         raise ValueError("NBA experiments require the NBA game-log adapter")
+    development_config = development_seasons(config)
     partitions = [
-        config.split.get(f"{role}_seasons", [])
-        for role in ("train", "validation", "test")
+        config.split[f"{role}_seasons"] for role in ("train", "validation", "test")
     ]
-    ordered_years = [year for partition in partitions for year in partition]
-    if (
-        not all(partitions)
-        or ordered_years != sorted(set(ordered_years))
-        or set(ordered_years) != set(config.dataset["seasons"])
-    ):
-        raise ValueError(
-            "Declare distinct chronological train, validation, and test seasons "
-            "covering all configured seasons"
-        )
-
-    development_config = replace(
-        config, dataset={**config.dataset, "seasons": partitions[0] + partitions[1]}
-    )
     dataset = load_project_dataset(development_config)
     observations = dataset.observations
     train = observations.loc[observations["season"].isin(partitions[0])]

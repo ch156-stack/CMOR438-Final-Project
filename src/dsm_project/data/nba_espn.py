@@ -124,6 +124,13 @@ def _season_rows(root: Path, season: int) -> list[dict]:
         or not pairs.groupby(level=0)["game_date_time"].nunique().eq(1).all()
     ):
         raise ValueError(f"{season} team-game rows do not agree")
+    conferences = dict(
+        zip(
+            stats.index.get_level_values("team_id"),
+            stats.index.get_level_values("group_name"),
+            strict=True,
+        )
+    )
     stats = stats.droplevel("group_name")
     rows = []
     for team, group in games.groupby("team_id"):
@@ -151,6 +158,7 @@ def _season_rows(root: Path, season: int) -> list[dict]:
                 "snapshot_id": f"{season}:{team}:20",
                 "season": season,
                 "espn_team_id": team,
+                "conference": conferences[team],
                 **asdict(snapshot),
                 "conference_tier": labels[team],
             }
