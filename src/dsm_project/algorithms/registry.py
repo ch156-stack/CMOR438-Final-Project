@@ -9,6 +9,7 @@ from dsm_project.algorithms.linear import BatchLinearRegressor
 from dsm_project.algorithms.student.bagging import BaggedTreeClassifier
 from dsm_project.algorithms.student.linear_svm import LinearSVMClassifier
 from dsm_project.algorithms.student.neighbors import NearestNeighborsClassifier
+from dsm_project.algorithms.student.neural import CompactNeuralClassifier
 from dsm_project.algorithms.student.ridge import RidgeWinsRegressor
 from dsm_project.algorithms.student.softmax import SoftmaxClassifier
 from dsm_project.algorithms.student.tree import GiniTreeClassifier
@@ -26,6 +27,7 @@ STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
     "bagged_tree": BaggedTreeClassifier,
     "nearest_neighbors": NearestNeighborsClassifier,
     "linear_svm": LinearSVMClassifier,
+    "compact_neural": CompactNeuralClassifier,
 }
 
 
