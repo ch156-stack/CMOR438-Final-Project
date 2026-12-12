@@ -1,6 +1,7 @@
 """Compare registered softmax regression and its trusted reference."""
 
 import numpy as np
+from sklearn.ensemble import BaggingClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import confusion_matrix, f1_score, log_loss
 from sklearn.pipeline import make_pipeline
@@ -25,7 +26,13 @@ def evaluate_nba_tier_tree(config: ProjectConfig) -> dict:
     return _evaluate_nba_tiers(config, include_trees=True)
 
 
-def _evaluate_nba_tiers(config: ProjectConfig, *, include_trees: bool) -> dict:
+def evaluate_nba_tier_bagging(config: ProjectConfig) -> dict:
+    return _evaluate_nba_tiers(config, include_trees=True, include_bagging=True)
+
+
+def _evaluate_nba_tiers(
+    config: ProjectConfig, *, include_trees: bool, include_bagging: bool = False
+) -> dict:
     """Fit on training seasons and compare candidates on validation seasons."""
     if config.dataset["adapter"] != "nba_espn":
         raise ValueError("NBA conference-tier experiments require the ESPN adapter")
@@ -61,6 +68,18 @@ def _evaluate_nba_tiers(config: ProjectConfig, *, include_trees: bool) -> dict:
                 criterion="gini", random_state=0, **tree_settings
             ),
         )
+    bagging_settings = {"n_estimators": 50, "random_state": 438}
+    if include_bagging:
+        candidates.update(
+            project_bagging=create_student_algorithm(
+                "bagged_tree", **tree_settings, **bagging_settings
+            ),
+            reference_bagging=BaggingClassifier(
+                estimator=DecisionTreeClassifier(criterion="gini", **tree_settings),
+                bootstrap=True,
+                **bagging_settings,
+            ),
+        )
     results = {}
     for name, pipeline in candidates.items():
         pipeline.fit(train[features], train[target])
@@ -89,6 +108,7 @@ def _evaluate_nba_tiers(config: ProjectConfig, *, include_trees: bool) -> dict:
         "tier_order": TIERS,
         "alpha": alpha,
         **({"tree_settings": tree_settings} if include_trees else {}),
+        **({"bagging_settings": bagging_settings} if include_bagging else {}),
         "frequency_log_loss": log_loss(
             actual, np.tile(prior, (len(actual), 1)), labels=classes
         ),
