@@ -5,6 +5,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import confusion_matrix, f1_score, log_loss
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+from sklearn.tree import DecisionTreeClassifier
 
 from dsm_project.algorithms.registry import create_student_algorithm
 from dsm_project.config import ProjectConfig
@@ -17,6 +18,14 @@ from dsm_project.experiments.nba_tier_baselines import (
 
 
 def evaluate_nba_tier_logistic(config: ProjectConfig) -> dict:
+    return _evaluate_nba_tiers(config, include_trees=False)
+
+
+def evaluate_nba_tier_tree(config: ProjectConfig) -> dict:
+    return _evaluate_nba_tiers(config, include_trees=True)
+
+
+def _evaluate_nba_tiers(config: ProjectConfig, *, include_trees: bool) -> dict:
     """Fit on training seasons and compare candidates on validation seasons."""
     if config.dataset["adapter"] != "nba_espn":
         raise ValueError("NBA conference-tier experiments require the ESPN adapter")
@@ -40,9 +49,20 @@ def evaluate_nba_tier_logistic(config: ProjectConfig) -> dict:
             C=1 / (len(train) * alpha), solver="lbfgs", tol=1e-12, max_iter=2000
         ),
     }
+    candidates = {
+        name: make_pipeline(StandardScaler(), estimator)
+        for name, estimator in candidates.items()
+    }
+    tree_settings = {"max_depth": 2, "min_samples_leaf": 5}
+    if include_trees:
+        candidates.update(
+            project_tree=create_student_algorithm("gini_tree", **tree_settings),
+            reference_tree=DecisionTreeClassifier(
+                criterion="gini", random_state=0, **tree_settings
+            ),
+        )
     results = {}
-    for name, estimator in candidates.items():
-        pipeline = make_pipeline(StandardScaler(), estimator)
+    for name, pipeline in candidates.items():
         pipeline.fit(train[features], train[target])
         probabilities = pipeline.predict_proba(validation[features])
         predictions = pipeline.predict(validation[features])
@@ -68,6 +88,7 @@ def evaluate_nba_tier_logistic(config: ProjectConfig) -> dict:
         "reserved_test_seasons": config.split["test_seasons"],
         "tier_order": TIERS,
         "alpha": alpha,
+        **({"tree_settings": tree_settings} if include_trees else {}),
         "frequency_log_loss": log_loss(
             actual, np.tile(prior, (len(actual), 1)), labels=classes
         ),
