@@ -7,6 +7,7 @@ from typing import Any
 
 from dsm_project.algorithms.linear import BatchLinearRegressor
 from dsm_project.algorithms.student.ridge import RidgeWinsRegressor
+from dsm_project.algorithms.student.softmax import SoftmaxClassifier
 
 EstimatorFactory = Callable[..., Any]
 
@@ -16,6 +17,7 @@ EstimatorFactory = Callable[..., Any]
 STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
     "batch_linear_regression": BatchLinearRegressor,
     "ridge_wins": RidgeWinsRegressor,
+    "softmax": SoftmaxClassifier,
 }
 
 

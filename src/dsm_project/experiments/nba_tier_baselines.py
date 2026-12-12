@@ -3,6 +3,7 @@
 from fractions import Fraction
 
 import numpy as np
+import pandas as pd
 from sklearn.metrics import confusion_matrix, f1_score, log_loss
 
 from dsm_project.config import ProjectConfig
@@ -28,27 +29,7 @@ def evaluate_nba_tier_baselines(config: ProjectConfig) -> dict:
     ordered_probabilities = frequencies.sort_index()
     probabilities = np.tile(ordered_probabilities.to_numpy(), (len(validation), 1))
 
-    predictions = {}
-    ties = []
-    for (season, conference), group in validation.groupby(["season", "conference"]):
-        rankings = {
-            row.snapshot_id: (
-                Fraction(row.wins),
-                Fraction(str(row.mean_scoring_margin)),
-            )
-            for row in group.itertuples(index=False)
-        }
-        assigned, boundaries = rank_conference_tiers(rankings)
-        predictions.update(assigned)
-        if boundaries:
-            ties.append(
-                {
-                    "season": int(season),
-                    "conference": conference,
-                    "boundaries": boundaries,
-                    "unassigned_rows": len(group) - len(assigned),
-                }
-            )
+    predictions, ties = game20_standings_predictions(validation)
     actual = validation.set_index("snapshot_id")[target]
     scored = actual.loc[list(predictions)]
     predicted = list(predictions.values())
@@ -87,3 +68,29 @@ def evaluate_nba_tier_baselines(config: ProjectConfig) -> dict:
             "boundary_ties": ties,
         },
     }
+
+
+def game20_standings_predictions(validation: pd.DataFrame) -> tuple[dict, list]:
+    """Return baseline predictions and ties for the given team-season rows."""
+    predictions = {}
+    ties = []
+    for (season, conference), group in validation.groupby(["season", "conference"]):
+        rankings = {
+            row.snapshot_id: (
+                Fraction(row.wins),
+                Fraction(str(row.mean_scoring_margin)),
+            )
+            for row in group.itertuples(index=False)
+        }
+        assigned, boundaries = rank_conference_tiers(rankings)
+        predictions.update(assigned)
+        if boundaries:
+            ties.append(
+                {
+                    "season": int(season),
+                    "conference": conference,
+                    "boundaries": boundaries,
+                    "unassigned_rows": len(group) - len(assigned),
+                }
+            )
+    return predictions, ties
