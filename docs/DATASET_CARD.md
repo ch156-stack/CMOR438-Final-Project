@@ -132,3 +132,18 @@ Eight 82-game seasons are candidates for the current final-wins scope. Keep both
 For the three-tier classification target, rank teams within each conference by exact final regular-season win percentage, then by exact average scoring margin for equal records. Compute margin as (points scored minus points allowed) divided by games played. Positions 1–5 are top tier, 6–10 middle tier, and 11–15 bottom tier. These are project-defined performance tiers. Final records and scoring margins are used for labels only. Game-20 features must be calculated from the first 20 completed games.
 
 The downloaded standings contained all inputs for the ten audited seasons. Four fifth/sixth ties in the eight full-length seasons were resolved by average scoring margin. There were two more fifth/sixth ties in the shortened seasons. No conference had a tenth/eleventh win-percentage tie, and no cutoff pair was tied on both criteria. If a future season has a tie on both criteria at a tier boundary, require an explicit policy before assigning those labels.
+
+### Game-20 offensive style profiles
+
+The style configuration uses the audited ESPN box scores and reads standings
+team IDs to identify eligible NBA teams. It derives no season-end outcome
+columns. The six development seasons yielded 3,600 eligible first-20 team-game
+rows and 180 complete team-season profiles. Three-point attempt share,
+free-throw attempt rate, and assists per made field goal use ratios of summed
+counts. Offensive rebounds per game uses the sum divided by 20.
+
+The two audited score recoveries occur after the affected teams' cutoffs.
+Missing box counts inside a game-20 window cause profile construction to fail.
+Pace is deferred pending verification of possession fields. In the audited
+development data, the source's play-by-play possession fields contain missing
+values and unexpectedly small counts.

@@ -8,6 +8,7 @@ from dsm_project.data.csv_adapter import CSVProjectAdapter
 from dsm_project.data.example import ExampleWineAdapter
 from dsm_project.data.nba_adapter import NBAGameLogAdapter
 from dsm_project.data.nba_espn import NBAESPNAdapter
+from dsm_project.data.nba_style import NBAStyleAdapter
 
 
 def load_project_dataset(config: ProjectConfig) -> ProjectDataset:
@@ -22,6 +23,7 @@ def load_project_dataset(config: ProjectConfig) -> ProjectDataset:
         "csv": CSVProjectAdapter(),
         "nba_game_log": NBAGameLogAdapter(),
         "nba_espn": NBAESPNAdapter(),
+        "nba_style": NBAStyleAdapter(),
     }
     adapter_name = str(config.dataset["adapter"])
     try:

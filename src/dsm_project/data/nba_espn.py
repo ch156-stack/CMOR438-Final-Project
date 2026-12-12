@@ -1,5 +1,6 @@
 """Build game-20 classification observations from local ESPN exports."""
 
+from collections.abc import Collection
 from dataclasses import asdict
 from pathlib import Path
 
@@ -28,33 +29,14 @@ _GAME_COLUMNS = (
 _FEATURES = ("wins", "mean_scoring_margin")
 
 
-def _season_rows(root: Path, season: int) -> list[dict]:
-    standings = pd.read_csv(root / f"standings_{season}.csv", dtype={"team_id": str})
-    stats = standings.loc[standings["stat_name"].isin(_RECORD_COLUMNS)].pivot(
-        index=["group_name", "team_id"], columns="stat_name", values="value"
-    )
-    stats = stats[list(_RECORD_COLUMNS)]
-    if (
-        set(stats.index.get_level_values("group_name"))
-        != {"Eastern Conference", "Western Conference"}
-        or not stats.index.get_level_values("team_id").is_unique
-        or not stats.mod(1).eq(0).all().all()
-        or not (stats["wins"] + stats["losses"]).eq(82).all()
-    ):
-        raise ValueError(f"{season} requires complete 82-game conference standings")
-    labels = {}
-    for _, conference in stats.groupby(level="group_name"):
-        labels.update(
-            assign_conference_tiers(
-                [
-                    FinalTeamRecord(team, *map(int, values))
-                    for (_, team), values in zip(
-                        conference.index, conference.to_numpy(), strict=True
-                    )
-                ]
-            )
-        )
-
+def load_espn_regular_games(
+    root: Path,
+    season: int,
+    team_ids: Collection[str],
+    *,
+    columns: tuple[str, ...] = _GAME_COLUMNS,
+) -> pd.DataFrame:
+    """Select eligible ESPN team games and recover known missing schedule scores."""
     games = pd.read_csv(
         root / f"team_box_{season}.csv",
         dtype={"game_id": str, "team_id": str, "opponent_team_id": str},
@@ -62,9 +44,9 @@ def _season_rows(root: Path, season: int) -> list[dict]:
     games = games.loc[
         games["season_type"].eq(2)
         & ~games["game_id"].isin(_CUP_FINALS)
-        & games["team_id"].isin(labels)
-        & games["opponent_team_id"].isin(labels),
-        list(_GAME_COLUMNS),
+        & games["team_id"].isin(team_ids)
+        & games["opponent_team_id"].isin(team_ids),
+        list(columns),
     ]
     missing_id = _MISSING_GAMES.get(season)
     if missing_id and not games["game_id"].eq(missing_id).any():
@@ -101,6 +83,37 @@ def _season_rows(root: Path, season: int) -> list[dict]:
         )
         games = pd.concat([games, recovery], ignore_index=True)
 
+    return games
+
+
+def _season_rows(root: Path, season: int) -> list[dict]:
+    standings = pd.read_csv(root / f"standings_{season}.csv", dtype={"team_id": str})
+    stats = standings.loc[standings["stat_name"].isin(_RECORD_COLUMNS)].pivot(
+        index=["group_name", "team_id"], columns="stat_name", values="value"
+    )
+    stats = stats[list(_RECORD_COLUMNS)]
+    if (
+        set(stats.index.get_level_values("group_name"))
+        != {"Eastern Conference", "Western Conference"}
+        or not stats.index.get_level_values("team_id").is_unique
+        or not stats.mod(1).eq(0).all().all()
+        or not (stats["wins"] + stats["losses"]).eq(82).all()
+    ):
+        raise ValueError(f"{season} requires complete 82-game conference standings")
+    labels = {}
+    for _, conference in stats.groupby(level="group_name"):
+        labels.update(
+            assign_conference_tiers(
+                [
+                    FinalTeamRecord(team, *map(int, values))
+                    for (_, team), values in zip(
+                        conference.index, conference.to_numpy(), strict=True
+                    )
+                ]
+            )
+        )
+
+    games = load_espn_regular_games(root, season, labels.keys())
     if (
         games.isna().any().any()
         or games.duplicated(["team_id", "game_id"]).any()

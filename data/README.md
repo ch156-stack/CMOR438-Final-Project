@@ -84,3 +84,8 @@ The adapter derives `conference_tier` separately from the season-end standings.
 Use the declared chronological season partitions for tier model development.
 The template's generic supervised runner uses random row splits and is unsuitable
 for this dataset.
+
+The style configuration at `configs/nba-style.toml` uses the same local ESPN
+exports. Load it through `development_seasons` before calling
+`load_project_dataset` for exploratory work so the reserved seasons stay out of
+the development run.
