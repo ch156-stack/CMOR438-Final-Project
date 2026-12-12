@@ -22,6 +22,7 @@ from dsm_project.experiments.nba_tier_logistic import (
     evaluate_nba_tier_bagging,
     evaluate_nba_tier_knn,
     evaluate_nba_tier_logistic,
+    evaluate_nba_tier_neural,
     evaluate_nba_tier_svm,
     evaluate_nba_tier_tree,
 )
@@ -80,6 +81,9 @@ def build_parser() -> argparse.ArgumentParser:
         "nba-tier-knn", help="compare NBA tier nearest neighbors and other models"
     )
     commands.add_parser("nba-tier-svm", help="compare NBA tier SVM and other models")
+    commands.add_parser(
+        "nba-tier-neural", help="compare NBA tier neural network and other models"
+    )
     commands.add_parser("verify", help="verify the complete reference path")
     train = commands.add_parser("train-example", help="write an example model bundle")
     train.add_argument("--model", default="logistic_regression")
@@ -102,6 +106,13 @@ def main() -> None:
     if arguments.command == "nba-experiment":
         report = evaluate_nba_wins(load_config(arguments.config))
         print(json.dumps(report, indent=2))
+        return
+    if arguments.command == "nba-tier-neural":
+        print(
+            json.dumps(
+                evaluate_nba_tier_neural(load_config(arguments.config)), indent=2
+            )
+        )
         return
     if arguments.command == "nba-tier-svm":
         print(

@@ -5,6 +5,7 @@ from sklearn.ensemble import BaggingClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import confusion_matrix, f1_score, log_loss
 from sklearn.neighbors import KNeighborsClassifier
+from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import LinearSVC
@@ -48,6 +49,17 @@ def evaluate_nba_tier_svm(config: ProjectConfig) -> dict:
     )
 
 
+def evaluate_nba_tier_neural(config: ProjectConfig) -> dict:
+    return _evaluate_nba_tiers(
+        config,
+        include_trees=True,
+        include_bagging=True,
+        include_knn=True,
+        include_svm=True,
+        include_neural=True,
+    )
+
+
 def _evaluate_nba_tiers(
     config: ProjectConfig,
     *,
@@ -55,6 +67,7 @@ def _evaluate_nba_tiers(
     include_bagging: bool = False,
     include_knn: bool = False,
     include_svm: bool = False,
+    include_neural: bool = False,
 ) -> dict:
     """Fit on training seasons and compare candidates on validation seasons."""
     if config.dataset["adapter"] != "nba_espn":
@@ -135,6 +148,26 @@ def _evaluate_nba_tiers(
                 ),
             ),
         )
+    neural_settings = {"width": 4, "alpha": 0.05, "random_state": 438}
+    if include_neural:
+        candidates.update(
+            project_neural=make_pipeline(
+                StandardScaler(),
+                create_student_algorithm("compact_neural", **neural_settings),
+            ),
+            reference_neural=make_pipeline(
+                StandardScaler(),
+                MLPClassifier(
+                    hidden_layer_sizes=(neural_settings["width"],),
+                    activation="tanh",
+                    solver="lbfgs",
+                    max_iter=2000,
+                    alpha=neural_settings["alpha"] * len(train),
+                    random_state=neural_settings["random_state"],
+                    tol=1e-8,
+                ),
+            ),
+        )
     results = {}
     for name, pipeline in candidates.items():
         pipeline.fit(train[features], train[target])
@@ -168,6 +201,7 @@ def _evaluate_nba_tiers(
         **({"bagging_settings": bagging_settings} if include_bagging else {}),
         **({"knn_settings": knn_settings} if include_knn else {}),
         **({"svm_settings": svm_settings} if include_svm else {}),
+        **({"neural_settings": neural_settings} if include_neural else {}),
         "frequency_log_loss": log_loss(
             actual, np.tile(prior, (len(actual), 1)), labels=classes
         ),

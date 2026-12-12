@@ -58,6 +58,7 @@ def test_student_registry_exposes_only_explicit_implementations() -> None:
     assert registered_student_algorithms() == (
         "bagged_tree",
         "batch_linear_regression",
+        "compact_neural",
         "gini_tree",
         "linear_svm",
         "nearest_neighbors",
