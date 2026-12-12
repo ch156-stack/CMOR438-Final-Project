@@ -11,6 +11,7 @@ from dsm_project.algorithms.student.kmeans import LloydKMeans
 from dsm_project.algorithms.student.linear_svm import LinearSVMClassifier
 from dsm_project.algorithms.student.neighbors import NearestNeighborsClassifier
 from dsm_project.algorithms.student.neural import CompactNeuralClassifier
+from dsm_project.algorithms.student.pca import SVDPrincipalComponents
 from dsm_project.algorithms.student.ridge import RidgeWinsRegressor
 from dsm_project.algorithms.student.softmax import SoftmaxClassifier
 from dsm_project.algorithms.student.tree import GiniTreeClassifier
@@ -30,6 +31,7 @@ STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
     "linear_svm": LinearSVMClassifier,
     "compact_neural": CompactNeuralClassifier,
     "lloyd_kmeans": LloydKMeans,
+    "svd_pca": SVDPrincipalComponents,
 }
 
 

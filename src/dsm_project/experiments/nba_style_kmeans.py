@@ -15,10 +15,20 @@ from dsm_project.experiments.nba_split import development_seasons
 _SEEDS = (438, 439, 440, 441, 442)
 
 
-def _silhouette(features: np.ndarray, labels: np.ndarray) -> float | None:
+def style_silhouette(features: np.ndarray, labels: np.ndarray) -> float | None:
     if 1 < len(np.unique(labels)) < len(labels):
         return float(silhouette_score(features, labels))
     return None
+
+
+def fit_style_cluster_runs(train_x: np.ndarray, count: int) -> list:
+    """Fit style centroids from the fixed set of training initializations."""
+    return [
+        create_student_algorithm(
+            "lloyd_kmeans", n_clusters=count, random_state=seed
+        ).fit(train_x)
+        for seed in _SEEDS
+    ]
 
 
 def evaluate_nba_style_kmeans(config: ProjectConfig) -> dict:
@@ -35,12 +45,7 @@ def evaluate_nba_style_kmeans(config: ProjectConfig) -> dict:
     validation_x = scaler.transform(validation[features])
     results = {}
     for count in (2, 3, 4):
-        runs = [
-            create_student_algorithm(
-                "lloyd_kmeans", n_clusters=count, random_state=seed
-            ).fit(train_x)
-            for seed in _SEEDS
-        ]
+        runs = fit_style_cluster_runs(train_x, count)
         model = min(runs, key=lambda run: run.inertia_)
         assigned = model.predict(validation_x)
         alternate = [run.predict(validation_x) for run in runs]
@@ -58,7 +63,7 @@ def evaluate_nba_style_kmeans(config: ProjectConfig) -> dict:
             seasonal_labels = assigned[mask]
             profile = validation.loc[mask, features].assign(cluster=seasonal_labels)
             by_season[year] = {
-                "silhouette": _silhouette(validation_x[mask], seasonal_labels),
+                "silhouette": style_silhouette(validation_x[mask], seasonal_labels),
                 "profiles": [
                     {
                         "cluster": int(cluster),
@@ -75,7 +80,7 @@ def evaluate_nba_style_kmeans(config: ProjectConfig) -> dict:
             "reference_validation_ari": float(
                 adjusted_rand_score(assigned, reference.predict(validation_x))
             ),
-            "validation_silhouette": _silhouette(validation_x, assigned),
+            "validation_silhouette": style_silhouette(validation_x, assigned),
             "validation_seed_mean_ari": float(np.mean(seed_ari)),
             "validation_seed_min_ari": float(min(seed_ari)),
             "centroids_original_units": scaler.inverse_transform(

@@ -65,6 +65,7 @@ def test_student_registry_exposes_only_explicit_implementations() -> None:
         "nearest_neighbors",
         "ridge_wins",
         "softmax",
+        "svd_pca",
     )
     estimator = create_student_algorithm("batch_linear_regression", learning_rate=0.05)
     assert isinstance(estimator, BatchLinearRegressor)
