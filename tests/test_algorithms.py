@@ -61,6 +61,7 @@ def test_student_registry_exposes_only_explicit_implementations() -> None:
         "compact_neural",
         "gini_tree",
         "linear_svm",
+        "lloyd_kmeans",
         "nearest_neighbors",
         "ridge_wins",
         "softmax",
