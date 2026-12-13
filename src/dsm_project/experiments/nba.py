@@ -15,9 +15,17 @@ from dsm_project.data import load_project_dataset
 from dsm_project.experiments.nba_split import development_seasons
 
 
+def _error_metrics(errors: np.ndarray) -> dict[str, float]:
+    return {
+        "mae": float(np.abs(errors).mean()),
+        "rmse": float(np.sqrt(np.mean(errors**2))),
+        "mean_signed_error": float(errors.mean()),
+    }
+
+
 def evaluate_nba_wins(config: ProjectConfig) -> dict[str, Any]:
     """Compare fixed candidates on validation seasons and seal the test seasons."""
-    if config.dataset["adapter"] != "nba_game_log":
+    if config.dataset["adapter"] not in {"nba_game_log", "nba_espn"}:
         raise ValueError("NBA experiments require the NBA game-log adapter")
     development_config = development_seasons(config)
     partitions = [
@@ -29,7 +37,7 @@ def evaluate_nba_wins(config: ProjectConfig) -> dict[str, Any]:
     validation = observations.loc[observations["season"].isin(partitions[1])]
     task = dataset.tasks["regression"]
     features = list(task.feature_columns)
-    target = "final_wins"
+    target = task.target_column
     actual = validation[target].to_numpy()
     predictions = {
         "win_rate_extrapolation": validation["projected_wins"].to_numpy(),
@@ -51,8 +59,13 @@ def evaluate_nba_wins(config: ProjectConfig) -> dict[str, Any]:
     for name, forecast in predictions.items():
         errors = forecast - actual
         candidates[name] = {
-            "mae": float(np.abs(errors).mean()),
-            "rmse": float(np.sqrt(np.mean(errors**2))),
+            **_error_metrics(errors),
+            "by_season": {
+                season: _error_metrics(
+                    errors[validation["season"].eq(season).to_numpy()]
+                )
+                for season in partitions[1]
+            },
             "validation_predictions": [
                 {"snapshot_id": key, "actual_wins": int(wins), "forecast": float(value)}
                 for key, wins, value in zip(
@@ -68,5 +81,6 @@ def evaluate_nba_wins(config: ProjectConfig) -> dict[str, Any]:
         "training_rows": len(train),
         "validation_rows": len(validation),
         "ridge_alpha": ridge_alpha,
+        "configured_primary_metric": task.metric,
         "candidates": candidates,
     }

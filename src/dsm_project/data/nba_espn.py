@@ -86,7 +86,7 @@ def load_espn_regular_games(
     return games
 
 
-def _season_rows(root: Path, season: int) -> list[dict]:
+def _season_rows(root: Path, season: int, *, include_final_wins: bool) -> list[dict]:
     standings = pd.read_csv(root / f"standings_{season}.csv", dtype={"team_id": str})
     stats = standings.loc[standings["stat_name"].isin(_RECORD_COLUMNS)].pivot(
         index=["group_name", "team_id"], columns="stat_name", values="value"
@@ -147,10 +147,10 @@ def _season_rows(root: Path, season: int) -> list[dict]:
     stats = stats.droplevel("group_name")
     rows = []
     for team, group in games.groupby("team_id"):
+        final_wins = int(group["team_score"].gt(group["opponent_team_score"]).sum())
         if (
             len(group) != 82
-            or int(group["team_score"].gt(group["opponent_team_score"]).sum())
-            != stats.at[team, "wins"]
+            or final_wins != stats.at[team, "wins"]
             or not group["game_date_time"].is_unique
         ):
             raise ValueError(f"{season} {team} game log does not reconcile")
@@ -174,6 +174,7 @@ def _season_rows(root: Path, season: int) -> list[dict]:
                 "conference": conferences[team],
                 **asdict(snapshot),
                 "conference_tier": labels[team],
+                **({"final_wins": final_wins} if include_final_wins else {}),
             }
         )
     return rows
@@ -183,11 +184,14 @@ class NBAESPNAdapter:
     def load(self, config: ProjectConfig) -> ProjectDataset:
         settings = config.dataset
         root = config.root / settings["path"]
+        regression = config.tasks.get("regression")
         observations = pd.DataFrame(
             [
                 row
                 for season in settings["seasons"]
-                for row in _season_rows(root, season)
+                for row in _season_rows(
+                    root, season, include_final_wins=regression is not None
+                )
             ]
         )
         task = config.tasks["classification"]
@@ -210,5 +214,13 @@ class NBAESPNAdapter:
                 settings["observation_unit"],
             ),
         )
+        if regression is not None:
+            dataset.tasks["regression"] = TaskDefinition(
+                regression["name"],
+                TaskKind.REGRESSION,
+                _FEATURES,
+                "final_wins",
+                regression["metric"],
+            )
         dataset.validate()
         return dataset

@@ -9,7 +9,10 @@ from dsm_project.data import load_project_dataset
 from dsm_project.experiments.supervised import evaluate_supervised_estimator
 
 
-def test_espn_adapter_separates_late_results_from_game20_features(tmp_path):
+@pytest.mark.parametrize("config_name", ["nba-tiers", "nba-modern-wins"])
+def test_espn_adapter_separates_late_results_from_game20_features(
+    tmp_path, config_name
+):
     standings = []
     games = []
     for team in range(30):
@@ -56,7 +59,7 @@ def test_espn_adapter_separates_late_results_from_game20_features(tmp_path):
     )
     path = tmp_path / "team_box_2024.csv"
     game_log.to_csv(path, index=False)
-    config = load_config("configs/nba-tiers.toml")
+    config = load_config(f"configs/{config_name}.toml")
     config = replace(
         config, dataset={**config.dataset, "path": str(tmp_path), "seasons": [2024]}
     )
@@ -69,6 +72,18 @@ def test_espn_adapter_separates_late_results_from_game20_features(tmp_path):
         "middle": 10,
         "bottom": 10,
     }
+
+    if config_name == "nba-modern-wins":
+        regression = original.tasks["regression"]
+        assert regression.feature_columns == ("wins", "mean_scoring_margin")
+        assert regression.target_column == "final_wins"
+        assert regression.metric == "mean_absolute_error"
+        assert original.observations["final_wins"].value_counts().to_dict() == {
+            0: 15,
+            82: 15,
+        }
+    else:
+        assert "final_wins" not in original.observations
 
     late_games = game_log["game_date_time"] >= pd.Timestamp("2023-11-01")
     game_log.loc[late_games, ["team_score", "opponent_team_score"]] += 10

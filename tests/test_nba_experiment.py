@@ -15,12 +15,17 @@ from dsm_project.contracts import (
 from dsm_project.experiments import nba
 
 
-def test_nba_experiment_loads_only_development_seasons(monkeypatch) -> None:
-    config = load_config("configs/nba-historical.toml")
+@pytest.mark.parametrize("config_name", ["nba-historical", "nba-modern-wins"])
+def test_nba_experiment_loads_only_development_seasons(
+    monkeypatch, config_name
+) -> None:
+    config = load_config(f"configs/{config_name}.toml")
+    train = config.split["train_seasons"]
+    validation = config.split["validation_seasons"]
     rows = pd.DataFrame(
         {
             "snapshot_id": ["a", "b", "c", "d"],
-            "season": [2011, 2011, 2014, 2014],
+            "season": [train[0], train[0], validation[0], validation[-1]],
             "wins": [5, 15, 7, 13],
             "projected_wins": [20.5, 61.5, 28.7, 53.3],
             "final_wins": [20, 60, 28, 52],
@@ -28,7 +33,7 @@ def test_nba_experiment_loads_only_development_seasons(monkeypatch) -> None:
     )
 
     def load_development(development_config):
-        assert development_config.dataset["seasons"] == [2011, 2014]
+        assert development_config.dataset["seasons"] == train + validation
         return ProjectDataset(
             rows,
             "snapshot_id",
@@ -42,7 +47,8 @@ def test_nba_experiment_loads_only_development_seasons(monkeypatch) -> None:
 
     monkeypatch.setattr(nba, "load_project_dataset", load_development)
     report = nba.evaluate_nba_wins(config)
-    assert report["reserved_test_seasons"] == [2015]
+    assert report["reserved_test_seasons"] == config.split["test_seasons"]
+    assert set(report["candidates"]["training_mean"]["by_season"]) == set(validation)
     assert report["candidates"]["reference_least_squares"]["mae"] == pytest.approx(0)
     assert report["candidates"]["template_batch_linear"]["mae"] < 0.001
     assert report["candidates"]["training_mean"]["mae"] == 12
