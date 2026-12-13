@@ -8,6 +8,7 @@ import numpy as np
 from sklearn.linear_model import LinearRegression, Ridge
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+from sklearn.tree import DecisionTreeRegressor
 
 from dsm_project.algorithms.registry import create_student_algorithm
 from dsm_project.config import ProjectConfig
@@ -55,6 +56,20 @@ def evaluate_nba_wins(config: ProjectConfig) -> dict[str, Any]:
         pipeline.fit(train[features], train[target])
         predictions[name] = pipeline.predict(validation[features])
 
+    tree_settings = config.tasks["regression"].get("tree")
+    if tree_settings is not None:
+        trees = {
+            "project_regression_tree": create_student_algorithm(
+                "squared_error_tree", **tree_settings
+            ),
+            "reference_regression_tree": DecisionTreeRegressor(
+                criterion="squared_error", random_state=438, **tree_settings
+            ),
+        }
+        for name, tree in trees.items():
+            tree.fit(train[features], train[target])
+            predictions[name] = tree.predict(validation[features])
+
     candidates = {}
     for name, forecast in predictions.items():
         errors = forecast - actual
@@ -81,6 +96,7 @@ def evaluate_nba_wins(config: ProjectConfig) -> dict[str, Any]:
         "training_rows": len(train),
         "validation_rows": len(validation),
         "ridge_alpha": ridge_alpha,
+        **({"tree_settings": tree_settings} if tree_settings is not None else {}),
         "configured_primary_metric": task.metric,
         "candidates": candidates,
     }
