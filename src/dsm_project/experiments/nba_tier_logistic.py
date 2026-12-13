@@ -1,7 +1,7 @@
 """Compare registered softmax regression and its trusted reference."""
 
 import numpy as np
-from sklearn.ensemble import BaggingClassifier
+from sklearn.ensemble import BaggingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import confusion_matrix, f1_score, log_loss
 from sklearn.neighbors import KNeighborsClassifier
@@ -60,6 +60,19 @@ def evaluate_nba_tier_neural(config: ProjectConfig) -> dict:
     )
 
 
+def evaluate_nba_tier_forest(config: ProjectConfig) -> dict:
+    """Compare the random forest with the existing validation candidates."""
+    return _evaluate_nba_tiers(
+        config,
+        include_trees=True,
+        include_bagging=True,
+        include_knn=True,
+        include_svm=True,
+        include_neural=True,
+        include_forest=True,
+    )
+
+
 def _evaluate_nba_tiers(
     config: ProjectConfig,
     *,
@@ -68,6 +81,7 @@ def _evaluate_nba_tiers(
     include_knn: bool = False,
     include_svm: bool = False,
     include_neural: bool = False,
+    include_forest: bool = False,
 ) -> dict:
     """Fit on training seasons and compare candidates on validation seasons."""
     if config.dataset["adapter"] != "nba_espn":
@@ -168,6 +182,14 @@ def _evaluate_nba_tiers(
                 ),
             ),
         )
+    forest_settings = {**tree_settings, **bagging_settings, "max_features": 1}
+    if include_forest:
+        candidates.update(
+            project_forest=create_student_algorithm("random_forest", **forest_settings),
+            reference_forest=RandomForestClassifier(
+                criterion="gini", bootstrap=True, **forest_settings
+            ),
+        )
     results = {}
     for name, pipeline in candidates.items():
         pipeline.fit(train[features], train[target])
@@ -202,6 +224,7 @@ def _evaluate_nba_tiers(
         **({"knn_settings": knn_settings} if include_knn else {}),
         **({"svm_settings": svm_settings} if include_svm else {}),
         **({"neural_settings": neural_settings} if include_neural else {}),
+        **({"forest_settings": forest_settings} if include_forest else {}),
         "frequency_log_loss": log_loss(
             actual, np.tile(prior, (len(actual), 1)), labels=classes
         ),

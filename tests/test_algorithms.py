@@ -72,6 +72,7 @@ def test_student_registry_exposes_only_explicit_implementations() -> None:
         "linear_svm",
         "lloyd_kmeans",
         "nearest_neighbors",
+        "random_forest",
         "ridge_wins",
         "softmax",
         "squared_error_tree",

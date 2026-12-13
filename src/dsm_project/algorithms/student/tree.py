@@ -23,9 +23,18 @@ class TreeNode:
 class GiniTreeClassifier(ClassifierMixin, BaseEstimator):
     """Grow a binary tree using weighted Gini impurity and empirical leaves."""
 
-    def __init__(self, *, max_depth: int = 2, min_samples_leaf: int = 5):
+    def __init__(
+        self,
+        *,
+        max_depth: int = 2,
+        min_samples_leaf: int = 5,
+        max_features: int | None = None,
+        random_state: int | None = None,
+    ) -> None:
         self.max_depth = max_depth
         self.min_samples_leaf = min_samples_leaf
+        self.max_features = max_features
+        self.random_state = random_state
 
     def fit(self, features: ArrayLike, targets: ArrayLike) -> Self:
         if not isinstance(self.max_depth, int) or self.max_depth < 0:
@@ -35,11 +44,26 @@ class GiniTreeClassifier(ClassifierMixin, BaseEstimator):
         x, y = validate_data(self, features, targets, dtype=float)
         classes, encoded = np.unique(y, return_inverse=True)
         indicators = np.eye(len(classes), dtype=int)[encoded]
-        self.tree_ = self._grow(x, indicators, depth=0)
+        if self.max_features is not None and (
+            not isinstance(self.max_features, int)
+            or not 1 <= self.max_features <= x.shape[1]
+        ):
+            raise ValueError("max_features must be between 1 and the feature count")
+        rng = np.random.default_rng(self.random_state)
+        self.tree_ = self._grow(x, indicators, depth=0, rng=rng)
         self.classes_ = classes
         return self
 
-    def _grow(self, x: NDArray, indicators: NDArray, depth: int) -> TreeNode:
+    def _candidate_features(
+        self, feature_count: int, rng: np.random.Generator
+    ) -> NDArray:
+        if self.max_features is None or self.max_features == feature_count:
+            return np.arange(feature_count)
+        return np.sort(rng.choice(feature_count, self.max_features, replace=False))
+
+    def _grow(
+        self, x: NDArray, indicators: NDArray, depth: int, rng: np.random.Generator
+    ) -> TreeNode:
         size = len(x)
         counts = indicators.sum(axis=0)
         probabilities = counts / size
@@ -51,7 +75,7 @@ class GiniTreeClassifier(ClassifierMixin, BaseEstimator):
         best_score = float(counts @ counts / size)
         best_split = None
         positions = np.arange(minimum, size - minimum + 1)
-        for feature in range(x.shape[1]):
+        for feature in self._candidate_features(x.shape[1], rng):
             order = np.argsort(x[:, feature], kind="stable")
             values = x[order, feature]
             cuts = positions[values[positions - 1] < values[positions]]
@@ -79,8 +103,8 @@ class GiniTreeClassifier(ClassifierMixin, BaseEstimator):
             probabilities,
             feature,
             threshold,
-            self._grow(x[left], indicators[left], depth + 1),
-            self._grow(x[~left], indicators[~left], depth + 1),
+            self._grow(x[left], indicators[left], depth + 1, rng),
+            self._grow(x[~left], indicators[~left], depth + 1, rng),
         )
 
     def predict_proba(self, features: ArrayLike) -> NDArray:
