@@ -68,6 +68,7 @@ def test_student_registry_exposes_only_explicit_implementations() -> None:
         "bagged_tree",
         "batch_linear_regression",
         "compact_neural",
+        "dbscan",
         "gini_tree",
         "linear_svm",
         "lloyd_kmeans",
