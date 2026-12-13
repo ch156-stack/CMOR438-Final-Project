@@ -17,6 +17,7 @@ from dsm_project.experiments import (
     run_pca_example,
 )
 from dsm_project.experiments.nba import evaluate_nba_wins
+from dsm_project.experiments.nba_style_dbscan import evaluate_nba_style_dbscan
 from dsm_project.experiments.nba_style_kmeans import evaluate_nba_style_kmeans
 from dsm_project.experiments.nba_style_pca import evaluate_nba_style_pca
 from dsm_project.experiments.nba_tier_baselines import evaluate_nba_tier_baselines
@@ -96,6 +97,9 @@ def build_parser() -> argparse.ArgumentParser:
     commands.add_parser(
         "nba-tier-forest", help="compare NBA tier random forest and other models"
     )
+    commands.add_parser(
+        "nba-style-dbscan", help="evaluate NBA offensive style density clusters"
+    )
     commands.add_parser("verify", help="verify the complete reference path")
     train = commands.add_parser("train-example", help="write an example model bundle")
     train.add_argument("--model", default="logistic_regression")
@@ -118,6 +122,13 @@ def main() -> None:
     if arguments.command == "nba-experiment":
         report = evaluate_nba_wins(load_config(arguments.config))
         print(json.dumps(report, indent=2))
+        return
+    if arguments.command == "nba-style-dbscan":
+        print(
+            json.dumps(
+                evaluate_nba_style_dbscan(load_config(arguments.config)), indent=2
+            )
+        )
         return
     if arguments.command == "nba-style-pca":
         print(
