@@ -22,6 +22,7 @@ from dsm_project.experiments.nba_style_pca import evaluate_nba_style_pca
 from dsm_project.experiments.nba_tier_baselines import evaluate_nba_tier_baselines
 from dsm_project.experiments.nba_tier_logistic import (
     evaluate_nba_tier_bagging,
+    evaluate_nba_tier_forest,
     evaluate_nba_tier_knn,
     evaluate_nba_tier_logistic,
     evaluate_nba_tier_neural,
@@ -92,6 +93,9 @@ def build_parser() -> argparse.ArgumentParser:
     commands.add_parser(
         "nba-style-pca", help="evaluate a two-component view of NBA styles"
     )
+    commands.add_parser(
+        "nba-tier-forest", help="compare NBA tier random forest and other models"
+    )
     commands.add_parser("verify", help="verify the complete reference path")
     train = commands.add_parser("train-example", help="write an example model bundle")
     train.add_argument("--model", default="logistic_regression")
@@ -124,6 +128,13 @@ def main() -> None:
         print(
             json.dumps(
                 evaluate_nba_style_kmeans(load_config(arguments.config)), indent=2
+            )
+        )
+        return
+    if arguments.command == "nba-tier-forest":
+        print(
+            json.dumps(
+                evaluate_nba_tier_forest(load_config(arguments.config)), indent=2
             )
         )
         return

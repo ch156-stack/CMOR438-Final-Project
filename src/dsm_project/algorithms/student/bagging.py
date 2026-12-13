@@ -35,13 +35,16 @@ class BaggedTreeClassifier(ClassifierMixin, BaseEstimator):
         estimators = []
         for _ in range(self.n_estimators):
             sample = rng.integers(0, len(x), size=len(x))
-            tree = GiniTreeClassifier(
-                max_depth=self.max_depth, min_samples_leaf=self.min_samples_leaf
-            )
+            tree = self._new_tree(rng)
             estimators.append(tree.fit(x[sample], encoded[sample]))
         self.classes_ = classes
         self.estimators_ = estimators
         return self
+
+    def _new_tree(self, rng: np.random.Generator) -> GiniTreeClassifier:
+        return GiniTreeClassifier(
+            max_depth=self.max_depth, min_samples_leaf=self.min_samples_leaf
+        )
 
     def predict_proba(self, features: ArrayLike) -> NDArray:
         check_is_fitted(self, "estimators_")
