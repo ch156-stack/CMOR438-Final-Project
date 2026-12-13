@@ -37,6 +37,15 @@ def test_batch_linear_regression_recovers_an_affine_rule() -> None:
     assert model.loss_history_[-1] < model.loss_history_[0]
 
 
+def test_batch_linear_first_step_matches_hand_computed_loss_and_gradient() -> None:
+    model = BatchLinearRegressor(learning_rate=0.25, max_iterations=1).fit(
+        [[0], [2]], [1, 5]
+    )
+    np.testing.assert_allclose(model.loss_history_, [6.5])
+    np.testing.assert_allclose(model.coef_, [1.25])
+    assert model.intercept_ == pytest.approx(0.75)
+
+
 def test_batch_linear_regression_agrees_with_trusted_solver() -> None:
     rng = np.random.default_rng(438)
     features = rng.normal(size=(120, 3))
