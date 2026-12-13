@@ -19,6 +19,10 @@ metric = "log_loss"
 name = "Final regular-season wins"
 metric = "mean_absolute_error"
 
+[tasks.regression.tree]
+max_depth = 2
+min_samples_leaf = 5
+
 [split]
 test_fraction = 0.25
 train_seasons = [2017, 2018, 2019, 2022]
