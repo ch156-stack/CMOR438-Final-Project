@@ -45,7 +45,7 @@ scientifically incompatible with the data, document and defend the exclusion.
 
 The course examples are completed demonstrations of the reasoning pattern.
 They are not student deliverables and are not intended to be copied with only
-the dataset name changed. Start from `notebooks/00-guided-case-study-template.ipynb`
+the dataset name changed. Start from the [course guided notebook](https://github.com/RandyRDavila/Data-Science-Machine-Learning-Project-Template/blob/main/notebooks/00-guided-case-study-template.ipynb)
 and make the investigation your own.
 
 ## The required story in every applied notebook
