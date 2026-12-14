@@ -1,43 +1,81 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>DSM Project Demonstration</title>
-    <style>
-      :root { color-scheme: light; font-family: system-ui, sans-serif; }
-      body { margin: 0; background: #f4f7fa; color: #18212b; }
-      main { max-width: 760px; margin: 4rem auto; padding: 2rem; background: white; border-radius: 12px; box-shadow: 0 8px 30px #00205b1a; }
-      h1 { color: #00205b; }
-      textarea { box-sizing: border-box; width: 100%; min-height: 8rem; font-family: monospace; }
-      button { margin-top: 1rem; padding: .7rem 1rem; background: #00205b; color: white; border: 0; border-radius: 6px; cursor: pointer; }
-      pre { overflow-x: auto; background: #eef2f5; padding: 1rem; }
-    </style>
-  </head>
-  <body>
-    <main>
-      <h1>DSM Project Demonstration</h1>
-      <p>This minimal client proves that the browser, API, and model artifact are connected. Replace it with an interface designed around your users.</p>
-      <label for="rows">Rows in documented model feature order</label>
-      <textarea id="rows">[[14.23, 1.71, 2.43, 15.6, 127, 2.8, 3.06, 0.28, 2.29, 5.64, 1.04, 3.92, 1065]]</textarea>
-      <button id="predict">Request prediction</button>
-      <pre id="result">No request sent.</pre>
-    </main>
-    <script>
-      document.querySelector("#predict").addEventListener("click", async () => {
-        const output = document.querySelector("#result");
-        try {
-          const rows = JSON.parse(document.querySelector("#rows").value);
-          const response = await fetch("/predict", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ rows })
-          });
-          output.textContent = JSON.stringify(await response.json(), null, 2);
-        } catch (error) {
-          output.textContent = String(error);
-        }
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NBA Game-20 Predictor</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #192531; background: #eef2f5; }
+    main { max-width: 38rem; margin: 3rem auto; padding: 2rem; background: white; border-radius: 1rem; }
+    label, input, button { display: block; }
+    label { margin-top: 1rem; font-weight: 600; }
+    input, button { padding: .65rem; font: inherit; margin-top: .35rem; }
+    button { margin-top: 1.25rem; background: #173f5f; color: white; border: 0; border-radius: .4rem; }
+    dt { font-weight: 600; }
+    dd { margin: 0 0 .7rem; }
+    #error { color: #a52824; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>NBA Game-20 Predictor</h1>
+  <p>Enter a team's results through 20 regular-season games to estimate its final wins and conference tier.</p>
+  <form id="forecast-form">
+    <label for="wins">Wins through game 20</label>
+    <input id="wins" name="wins" type="number" min="0" max="20" step="1" required>
+    <label for="margin">Average scoring margin (points per game)</label>
+    <input id="margin" name="mean_scoring_margin" type="number" step="any" required>
+    <button type="submit">Show forecast</button>
+  </form>
+  <p id="error" role="alert" hidden></p>
+  <section id="forecast" aria-live="polite" hidden>
+    <h2>Forecast</h2>
+    <dl>
+      <dt>Projected final wins</dt><dd id="final-wins"></dd>
+      <dt>Top tier</dt><dd id="top"></dd>
+      <dt>Middle tier</dt><dd id="middle"></dd>
+      <dt>Bottom tier</dt><dd id="bottom"></dd>
+    </dl>
+  </section>
+</main>
+<script>
+  const form = document.querySelector("#forecast-form");
+  const error = document.querySelector("#error");
+  const forecast = document.querySelector("#forecast");
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    error.hidden = true;
+    forecast.hidden = true;
+    const button = form.querySelector("button");
+    button.disabled = true;
+    try {
+      const response = await fetch("/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          wins: form.elements.wins.valueAsNumber,
+          mean_scoring_margin: form.elements.mean_scoring_margin.valueAsNumber
+        })
       });
-    </script>
-  </body>
+      if (!response.ok) {
+        throw new Error(response.status === 422
+          ? "Enter an integer from 0 to 20 for wins and a finite scoring margin."
+          : "The forecast is temporarily unavailable.");
+      }
+      const result = await response.json();
+      document.querySelector("#final-wins").textContent = result.projected_final_wins.toFixed(1);
+      for (const tier of ["top", "middle", "bottom"]) {
+        document.getElementById(tier).textContent =
+          (100 * result.tier_probabilities[tier]).toFixed(1) + "%";
+      }
+      forecast.hidden = false;
+    } catch (failure) {
+      error.textContent = failure.message;
+      error.hidden = false;
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
+</body>
 </html>

@@ -31,7 +31,7 @@ from dsm_project.experiments.nba_tier_logistic import (
     evaluate_nba_tier_tree,
 )
 from dsm_project.monitoring import configure_logging
-from dsm_project.service import create_app
+from dsm_project.service.nba import create_nba_app
 
 
 def verify(config_path: str) -> dict[str, object]:
@@ -104,8 +104,8 @@ def build_parser() -> argparse.ArgumentParser:
     train = commands.add_parser("train-example", help="write an example model bundle")
     train.add_argument("--model", default="logistic_regression")
     train.add_argument("--output", default="artifacts/example-classifier")
-    serve = commands.add_parser("serve", help="serve an approved model bundle")
-    serve.add_argument("--artifact", default="artifacts/example-classifier")
+    serve = commands.add_parser("serve", help="serve paired NBA model bundles")
+    serve.add_argument("--artifact", default="artifacts/nba-frozen-v1")
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
     return parser
@@ -222,7 +222,7 @@ def main() -> None:
         output = save_bundle(result, dataset, config, Path(arguments.output))
         print(f"Saved model bundle: {output}")
         return
-    app = create_app(arguments.artifact)
+    app = create_nba_app(arguments.artifact)
     uvicorn.run(app, host=arguments.host, port=arguments.port)
 
 
