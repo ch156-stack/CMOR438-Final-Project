@@ -6,11 +6,11 @@
 
 ## Shared core
 
-`ch156-stack` owns proposal decisions, integration with the course template, and verification before review. The independent reviewer and the course-approved solo review process are pending confirmation. Any self-review will be identified as such.
+`ch156-stack` owns proposal decisions, integration with the course template, and verification before review. The rubric permits the sole author to review their own work. Review comments identify self-review explicitly.
 
 ## Issue and review workflow
 
-For each coherent project change, check for a GitHub issue before starting, use a feature branch, and link the issue with `Closes #<number>` in the pull request. Record the checks actually run and document self-review as self-review. If an issue, PR, or review step still needs the repository owner's action, call it out in the handoff. Independent review follows the instructor's solo review guidance once confirmed.
+For each coherent project change, check for a GitHub issue before starting, use a feature branch, and link the issue with `Closes #<number>` in the pull request. Record the checks actually run and document self-review as self-review. If an issue, PR, or review step still needs the repository owner's action, call it out in the handoff.
 
 ### Proposal issue
 
@@ -27,7 +27,7 @@ Build a course project that estimates final regular-season wins and the probabil
 
 ## Individual vertical slices
 
-`ch156-stack` owns the team-season snapshot and final-wins forecast slice, including its data and experiment interfaces, cutoff tests, and documentation. As the sole participant, `ch156-stack` also owns the top-six and style investigations and their integration. Add issue and PR links when available.
+`ch156-stack` owns the team-season snapshot and final-wins forecast slice, including its data and experiment interfaces, cutoff tests, and documentation. As the sole participant, `ch156-stack` also owns the conference-tier and style investigations and their integration. Add issue and PR links when available.
 
 ## Integration and conflict history
 
