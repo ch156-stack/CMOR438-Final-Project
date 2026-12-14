@@ -39,9 +39,9 @@ downloads. Project quality CI runs on pull requests and pushes to `main`.
 It checks locked installation, lint, build, tests, and an NBA wins smoke path
 using synthetic data. The smoke check verifies the game-20 cutoff, fits a model,
 and checks predictions after saving, reloading, and calling the API in process.
-The separate Docker check still starts the example service. The notebook tests execute the course examples and guided template.
-Repository tests check the applied notebooks' structure. Run the three NBA
-notebooks separately with local data.
+The separate Docker check still starts the example service. CI validates
+the three NBA notebooks for structure, kernel metadata, and cleared outputs.
+Full execution uses the local development data.
 
 ## Data setup and case studies
 
@@ -63,8 +63,7 @@ permissions are pending. The optional historical FiveThirtyEight comparison
 uses the separately documented CC BY 4.0 source.
 
 Open each linked notebook in VS Code, select **DSM Project**, and choose
-**Restart Kernel and Run All Cells**. The guided template is available for
-new investigations.
+**Restart Kernel and Run All Cells**, or follow the [batch verification command](notebooks/README.md).
 
 | Algorithm | Implementation | Notebook | Tests |
 | --- | --- | --- | --- |
