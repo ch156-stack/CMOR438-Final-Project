@@ -11,7 +11,7 @@ def test_required_student_guidance_and_product_boundaries_exist() -> None:
     required = (
         "ASSIGNMENT.md",
         "START_HERE.md",
-        "STUDENT_IMPLEMENTATION_GUIDE.md",
+        "docs/SUBMISSION_AUDIT.md",
         "PROJECT_CHECKLIST.md",
         "MILESTONES.md",
         "docs/PRODUCT_CONTRACT.md",

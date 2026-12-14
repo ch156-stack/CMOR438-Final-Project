@@ -18,3 +18,5 @@ data/local/*
 configs/student.toml
 coverage.xml
 htmlcov/
+
+.Rhistory
