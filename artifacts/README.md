@@ -28,3 +28,17 @@ The manifest records input and bundle SHA-256 digests, the development split,
 and the fitted baseline values. Compare file digests with the manifest when
 using an existing bundle. The 2025 and 2026 seasons are reserved. The separate
 scoring task will record its command before evaluating those seasons.
+
+### Reserved-season scoring
+
+From the repository root, after verifying the frozen bundles, run:
+
+```bash
+uv run --locked python scripts/score_nba_frozen_models.py
+```
+
+The script checks the bundle digests and prediction contracts before loading
+the two reserved seasons. It writes the aggregate report to
+`artifacts/nba-frozen-v1/reserved-evaluation.json` and stops if a report already
+exists. It uses five equal-width one-vs-rest reliability bins. Bins include
+their left edge, with probability one included in the last bin.
