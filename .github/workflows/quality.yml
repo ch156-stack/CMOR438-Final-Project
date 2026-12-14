@@ -47,5 +47,5 @@ jobs:
       - name: Run tests and executable examples
         run: uv run pytest -q
 
-      - name: Run end-to-end smoke path
+      - name: Run NBA fixture smoke path
         run: uv run python scripts/smoke_test.py

@@ -14,8 +14,10 @@ operations deliverables. Confirm which of those apply to the submission.
 | Data, evaluation, and judgment · 5 points | [Dataset card](DATASET_CARD.md), [selection freeze](decisions/0003-model-selection-freeze.md), and [reserved-season evidence](RESERVED_SEASON_EVALUATION.md). | Preserve limits on upstream reuse, season-level dependence, and middle-tier error. Separate development from reserved-season performance. |
 | Git and collaboration · 5 points | [Ownership and review workflow](TEAM_OWNERSHIP.md), [selection PR](https://github.com/ch156-stack/CMOR438-Final-Project/pull/57), and [reproducibility PR](https://github.com/ch156-stack/CMOR438-Final-Project/pull/63). | Check the final PR's CI and self-review, and confirm the submission branch has the intended commits. |
 
-The container and service smoke checks exercise the template example. The
-NBA evidence covers local scoring and verified model bundles. The
+The container check starts the template example. Project quality runs a
+synthetic NBA wins smoke check covering the cutoff, model fit, artifact
+round trip, and in-process API prediction. The NBA evidence also covers
+local scoring and verified model bundles. The
 [model card](MODEL_CARD.md) and [operations plan](OPERATIONS.md) retain
 template fields. If the separate assignment applies in full, complete those
 documents and verify NBA serving, monitoring, rollback, and release evidence.
