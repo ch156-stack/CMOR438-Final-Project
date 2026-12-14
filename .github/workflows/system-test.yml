@@ -5,6 +5,7 @@ on:
     paths:
       - "src/**"
       - "configs/**"
+      - "scripts/build_nba_service_fixture.py"
       - "Dockerfile"
       - "compose.yaml"
       - "uv.lock"
@@ -41,6 +42,40 @@ jobs:
           done
           docker logs dsm-project
           exit 1
+
+      - name: Verify NBA browser and prediction
+        run: |
+          python3 - <<'PY'
+          import json
+          import math
+          from urllib.error import HTTPError
+          from urllib.request import Request, urlopen
+
+          base = "http://127.0.0.1:8000"
+          with urlopen(base, timeout=5) as response:
+              assert "NBA Game-20 Predictor" in response.read().decode()
+
+          def predict(wins):
+              body = json.dumps({"wins": wins, "mean_scoring_margin": 2}).encode()
+              request = Request(
+                  base + "/predict", data=body, headers={"Content-Type": "application/json"}
+              )
+              return urlopen(request, timeout=5)
+
+          with predict(12) as response:
+              result = json.load(response)
+              assert math.isfinite(result["projected_final_wins"])
+              assert set(result["tier_probabilities"]) == {"top", "middle", "bottom"}
+              assert math.isclose(sum(result["tier_probabilities"].values()), 1)
+              assert set(result["model_ids"]) == {"regression", "classification"}
+              assert all(value.startswith("synthetic_") for value in result["model_ids"].values())
+          try:
+              predict(21)
+          except HTTPError as exc:
+              assert exc.code == 422
+          else:
+              raise AssertionError("Out-of-range wins were accepted")
+          PY
 
       - name: Preserve service logs
         if: always()
