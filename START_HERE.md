@@ -13,6 +13,5 @@ The [setup report](docs/SETUP_REPORT.md) records the clean-checkout checks.
 For final model evidence, see the [selection freeze](docs/decisions/0003-model-selection-freeze.md),
 [artifact instructions](artifacts/README.md), and
 [reserved-season evaluation](docs/RESERVED_SEASON_EVALUATION.md).
-The [assignment](ASSIGNMENT.md) and [implementation guide](STUDENT_IMPLEMENTATION_GUIDE.md)
-provide the course context. See [Contributing](CONTRIBUTING.md) for project
-changes and review.
+The [submission audit](docs/SUBMISSION_AUDIT.md) links the rubric to project
+evidence. See [Contributing](CONTRIBUTING.md) for project changes and review.
