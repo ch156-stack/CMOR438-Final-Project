@@ -1,7 +1,6 @@
 # ADR 0002 · Model selection and final evaluation
 
-Status proposed for issue #39. This records the selection procedure. Record a
-separate freeze entry after the development comparisons and before final scoring.
+Selection procedure from issue #39, updated in issue #56. See [ADR 0003](0003-model-selection-freeze.md) for the selected specifications and development evidence.
 
 ## Cohort and prior exposure
 
@@ -45,25 +44,24 @@ corresponding simple validation baseline on the primary metric (win-rate
 extrapolation for wins and training frequencies for tiers). If no eligible
 model beats it, retain the baseline and record the outcome. Choose the lowest
 primary score among eligible models. If scores differ by at most 1e-9, prefer
-ridge over batch-gradient linear regression for its direct fit. For tiers,
+ridge, then batch-gradient linear regression, then the regression tree. For tiers,
 use this preference order: softmax, single tree, nearest neighbors, compact
-neural network, bagging. Margin models in this comparison are hard-label
+neural network, bagging, random forest. Margin models in this comparison are hard-label
 benchmarks. Diagnostic metrics explain
 tradeoffs and do not override the primary metric. Trusted references are
 comparison evidence. The promotion pool is the project implementations and
 the stated baseline fallback.
 
 For wins, retain the registered batch-gradient linear estimator, ridge, the
-trusted least-squares and ridge comparisons, and both baselines. Verify that
+regression tree, their trusted comparisons, and both baselines. Verify that
 the gradient-based linear implementation demonstrably covers prediction,
 loss, gradient, optimization, and fitted state, with an analytic and trusted
 comparison. Resolve any gap before the freeze.
 
 For tiers, retain softmax, the tree, bagging, nearest neighbors, the compact
-neural network, the linear SVM, their trusted comparisons, and both baselines.
-Before the freeze, add a bounded nonlinear kernel comparison on development
-data to test whether a nonlinear margin can recover the middle tier that
-the linear SVM missed. Retain uncalibrated margin models as hard-label
+neural network, the random forest, the linear SVM, their trusted comparisons,
+and both baselines. Defer the optional RBF comparison in issue #43 because
+the updated rubric does not require it. Retain uncalibrated margin models as hard-label
 comparisons. Probability candidates must expose probabilities. If a future
 margin candidate is proposed for probability promotion, fit its calibrator
 within the training partition and verify it on validation. Report reliability
