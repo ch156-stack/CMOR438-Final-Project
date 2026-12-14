@@ -14,7 +14,7 @@ KERNEL_DISPLAY_NAME = "DSM Project"
 
 
 def main() -> None:
-    """Verify source and example data, then register the local environment."""
+    """Verify source and the NBA fixture, then register the local environment."""
 
     if sys.prefix == sys.base_prefix:
         raise RuntimeError(
@@ -24,8 +24,13 @@ def main() -> None:
     import dsm_project
 
     source = Path(dsm_project.__file__).resolve()
-    config = load_config("configs/example.toml")
+    config = load_config("configs/nba-fixture.toml")
     dataset = load_project_dataset(config)
+    if len(dataset.observations) != 1:
+        raise RuntimeError("Expected one synthetic NBA team-season")
+    row = dataset.observations.iloc[0]
+    if (row["games_played"], row["wins"], row["final_wins"]) != (20, 15, 45):
+        raise RuntimeError("NBA fixture snapshot or target changed")
     subprocess.run(
         [
             sys.executable,
@@ -42,7 +47,7 @@ def main() -> None:
         check=True,
     )
     print(f"Verified package: {source}")
-    print(f"Verified example dataset: {len(dataset.observations)} rows")
+    print(f"Verified NBA fixture: {len(dataset.observations)} rows")
     print(
         "Project setup complete. Open a notebook in VS Code and select the "
         f"{KERNEL_DISPLAY_NAME!r} kernel."

@@ -30,13 +30,16 @@ uv sync --locked
 uv run --locked python scripts/setup_project.py
 uv run --locked ruff check src tests scripts
 uv run --locked pytest -q
+uv run --locked python scripts/smoke_test.py
 uv run --locked dsm-project --config configs/nba-fixture.toml nba-baseline
 ```
 
 The fixture is synthetic. The tests and fixture command run without NBA
 downloads. Project quality CI runs on pull requests and pushes to `main`.
-It checks locked installation, lint, build, tests, and the template smoke
-path. The notebook tests execute the course examples and guided template.
+It checks locked installation, lint, build, tests, and an NBA wins smoke path
+using synthetic data. The smoke check verifies the game-20 cutoff, fits a model,
+and checks predictions after saving, reloading, and calling the API in process.
+The separate Docker check still starts the example service. The notebook tests execute the course examples and guided template.
 Repository tests check the applied notebooks' structure. Run the three NBA
 notebooks separately with local data.
 
