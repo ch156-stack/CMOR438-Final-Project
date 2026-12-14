@@ -33,3 +33,19 @@ The owner ran the local checks on `team/nba-product-contract` for [issue #7](htt
 - `uv build` produced both the source distribution and wheel. It warned that uv 0.11.19 falls outside the declared uv-build range `>=0.10.9,<0.11`.
 
 Verify GitHub Actions, branch protection, and ownership in the student repository. Record how independent review will work. The local planning drafts can now be reconciled with the student repository.
+
+## Final clean-checkout verification
+
+For issue #62, a fresh local clone of `cc60600` with the updated README
+used Python 3.12.10 and installed the locked dependencies into a new virtual
+environment. The setup script registered the DSM Project kernel. Ruff
+passed, pytest reported 126 passed with the existing Starlette warning, and
+the synthetic NBA baseline reproduced 16.5 wins MAE. The local uv version
+was 0.11.19 and emitted the existing build-backend version-range warning.
+
+After supplying the documented ESPN development files, all three NBA
+notebooks ran top to bottom with newly started DSM Project kernels. The
+clean clone did not need the reserved-season files to run the notebooks.
+This check used the existing audited local exports. Fresh source downloads
+can differ, and matching the recorded checksums is required for the frozen
+artifact workflow.
