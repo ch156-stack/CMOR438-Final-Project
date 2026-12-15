@@ -9,12 +9,41 @@ from sklearn.utils.validation import check_array, check_is_fitted, validate_data
 
 
 class SVDPrincipalComponents(TransformerMixin, BaseEstimator):
-    """Project onto the leading directions of sample variance."""
+    """Project onto the leading directions of sample variance.
 
-    def __init__(self, *, n_components: int = 2):
+    Parameters
+    ----------
+    n_components : int
+        Number of leading principal axes to retain.
+
+    Attributes
+    ----------
+    mean_ : ndarray
+        Training feature means.
+    components_ : ndarray
+        Principal axes of shape (n_components, n_features).
+    explained_variance_, explained_variance_ratio_ : ndarray
+        Sample variance and fraction of total variance for each axis.
+    """
+
+    def __init__(self, *, n_components: int = 2) -> None:
         self.n_components = n_components
 
-    def fit(self, features: ArrayLike, y=None) -> Self:
+    def fit(self, features: ArrayLike, y: ArrayLike | None = None) -> Self:
+        """Fit leading directions using centered training rows.
+
+        Parameters
+        ----------
+        features : array-like of shape (n_samples, n_features)
+            Finite numeric features in the expected column order.
+        y : array-like or None
+            Optional labels ignored by this unsupervised estimator.
+
+        Returns
+        -------
+        self : SVDPrincipalComponents
+            Fitted estimator.
+        """
         x = validate_data(self, features, dtype=float, ensure_min_samples=2)
         if not isinstance(self.n_components, int) or not 1 <= self.n_components <= min(
             x.shape
@@ -42,12 +71,36 @@ class SVDPrincipalComponents(TransformerMixin, BaseEstimator):
         self.explained_variance_ratio_ = self.explained_variance_ / total
         return self
 
-    def transform(self, features: ArrayLike) -> NDArray:
+    def transform(self, features: ArrayLike) -> NDArray[np.float64]:
+        """Project rows onto the fitted principal axes.
+
+        Parameters
+        ----------
+        features : array-like of shape (n_samples, n_features)
+            Finite numeric features in the expected column order.
+
+        Returns
+        -------
+        ndarray of shape (n_samples, n_components)
+            Centered component scores.
+        """
         check_is_fitted(self, "components_")
         x = validate_data(self, features, reset=False, dtype=float)
         return (x - self.mean_) @ self.components_.T
 
-    def inverse_transform(self, scores: ArrayLike) -> NDArray:
+    def inverse_transform(self, scores: ArrayLike) -> NDArray[np.float64]:
+        """Reconstruct features from component scores.
+
+        Parameters
+        ----------
+        scores : array-like of shape (n_samples, n_components)
+            Projected component scores.
+
+        Returns
+        -------
+        ndarray of shape (n_samples, n_features)
+            Reconstructed features in the original input units.
+        """
         check_is_fitted(self, "components_")
         z = check_array(scores, dtype=float)
         if z.shape[1] != self.components_.shape[0]:

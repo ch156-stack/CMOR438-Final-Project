@@ -21,7 +21,26 @@ class TreeNode:
 
 
 class GiniTreeClassifier(ClassifierMixin, BaseEstimator):
-    """Grow a binary tree using weighted Gini impurity and empirical leaves."""
+    """Grow a binary tree using weighted Gini impurity and empirical leaves.
+
+    Parameters
+    ----------
+    max_depth : int
+        Maximum depth. Zero fits a single leaf.
+    min_samples_leaf : int
+        Minimum rows in either child.
+    max_features : int or None
+        Number of features sampled at each split. None uses all features.
+    random_state : int or None
+        Seed for feature sampling.
+
+    Attributes
+    ----------
+    classes_ : ndarray
+        Sorted labels in probability column order.
+    tree_ : TreeNode
+        Fitted root, with split thresholds and leaf probabilities.
+    """
 
     def __init__(
         self,
@@ -37,6 +56,20 @@ class GiniTreeClassifier(ClassifierMixin, BaseEstimator):
         self.random_state = random_state
 
     def fit(self, features: ArrayLike, targets: ArrayLike) -> Self:
+        """Grow a tree by minimizing weighted child Gini impurity.
+
+        Parameters
+        ----------
+        features : array-like of shape (n_samples, n_features)
+            Finite numeric features in the expected column order.
+        targets : array-like of shape (n_samples,)
+            One class label per row.
+
+        Returns
+        -------
+        self : GiniTreeClassifier
+            Fitted estimator.
+        """
         if not isinstance(self.max_depth, int) or self.max_depth < 0:
             raise ValueError("max_depth must be a nonnegative integer")
         if not isinstance(self.min_samples_leaf, int) or self.min_samples_leaf < 1:
@@ -107,7 +140,19 @@ class GiniTreeClassifier(ClassifierMixin, BaseEstimator):
             self._grow(x[~left], indicators[~left], depth + 1, rng),
         )
 
-    def predict_proba(self, features: ArrayLike) -> NDArray:
+    def predict_proba(self, features: ArrayLike) -> NDArray[np.float64]:
+        """Estimate class probabilities for each row.
+
+        Parameters
+        ----------
+        features : array-like of shape (n_samples, n_features)
+            Finite numeric features in the expected column order.
+
+        Returns
+        -------
+        ndarray of shape (n_samples, n_classes)
+            Probabilities in classes_ order.
+        """
         check_is_fitted(self, "tree_")
         x = validate_data(self, features, reset=False, dtype=float)
         probabilities = []
@@ -119,5 +164,17 @@ class GiniTreeClassifier(ClassifierMixin, BaseEstimator):
         return np.asarray(probabilities)
 
     def predict(self, features: ArrayLike) -> NDArray:
+        """Predict one output per row.
+
+        Parameters
+        ----------
+        features : array-like of shape (n_samples, n_features)
+            Finite numeric features in the expected column order.
+
+        Returns
+        -------
+        ndarray of shape (n_samples,)
+            Predicted class labels.
+        """
         probabilities = self.predict_proba(features)
         return self.classes_[probabilities.argmax(axis=1)]

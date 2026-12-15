@@ -37,7 +37,30 @@ def neural_loss_gradient(
 
 
 class CompactNeuralClassifier(ClassifierMixin, BaseEstimator):
-    """Train a tanh hidden layer and softmax output by batch gradient descent."""
+    """Train a tanh hidden layer and softmax output by batch gradient descent.
+
+    Parameters
+    ----------
+    width : int
+        Number of tanh hidden units.
+    alpha : float
+        Positive L2 coefficient for layer weights.
+    learning_rate : float
+        Fixed step size for batch gradient descent.
+    steps : int
+        Number of full-batch updates.
+    random_state : int
+        Seed for weight initialization.
+
+    Attributes
+    ----------
+    classes_ : ndarray
+        Sorted labels in probability column order.
+    parameters_ : tuple of ndarray
+        Hidden weights, hidden bias, output weights, and output bias.
+    loss_ : float
+        Final regularized training loss.
+    """
 
     def __init__(
         self,
@@ -47,7 +70,7 @@ class CompactNeuralClassifier(ClassifierMixin, BaseEstimator):
         learning_rate: float = 0.1,
         steps: int = 2000,
         random_state: int = 438,
-    ):
+    ) -> None:
         self.width = width
         self.alpha = alpha
         self.learning_rate = learning_rate
@@ -55,6 +78,20 @@ class CompactNeuralClassifier(ClassifierMixin, BaseEstimator):
         self.random_state = random_state
 
     def fit(self, features: ArrayLike, targets: ArrayLike) -> Self:
+        """Fit the hidden and output layers by backpropagation.
+
+        Parameters
+        ----------
+        features : array-like of shape (n_samples, n_features)
+            Finite numeric features in the expected column order.
+        targets : array-like of shape (n_samples,)
+            One class label per row.
+
+        Returns
+        -------
+        self : CompactNeuralClassifier
+            Fitted estimator.
+        """
         if not isinstance(self.width, int) or self.width < 1:
             raise ValueError("width must be a positive integer")
         if not isinstance(self.steps, int) or self.steps < 1:
@@ -87,7 +124,19 @@ class CompactNeuralClassifier(ClassifierMixin, BaseEstimator):
         self.parameters_ = parameters
         return self
 
-    def predict_proba(self, features: ArrayLike) -> NDArray:
+    def predict_proba(self, features: ArrayLike) -> NDArray[np.float64]:
+        """Estimate class probabilities for each row.
+
+        Parameters
+        ----------
+        features : array-like of shape (n_samples, n_features)
+            Finite numeric features in the expected column order.
+
+        Returns
+        -------
+        ndarray of shape (n_samples, n_classes)
+            Probabilities in classes_ order.
+        """
         check_is_fitted(self, "parameters_")
         x = validate_data(self, features, reset=False, dtype=float)
         hidden_weights, hidden_bias, output_weights, output_bias = self.parameters_
@@ -95,5 +144,17 @@ class CompactNeuralClassifier(ClassifierMixin, BaseEstimator):
         return np.exp(_log_probabilities(hidden @ output_weights + output_bias))
 
     def predict(self, features: ArrayLike) -> NDArray:
+        """Predict one output per row.
+
+        Parameters
+        ----------
+        features : array-like of shape (n_samples, n_features)
+            Finite numeric features in the expected column order.
+
+        Returns
+        -------
+        ndarray of shape (n_samples,)
+            Predicted class labels.
+        """
         probabilities = self.predict_proba(features)
         return self.classes_[probabilities.argmax(axis=1)]

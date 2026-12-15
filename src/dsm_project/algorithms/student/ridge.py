@@ -24,13 +24,31 @@ class RidgeWinsRegressor(RegressorMixin, BaseEstimator):
     sqrt(alpha) times the identity to the centered design adds the penalty
     to an ordinary least-squares problem. Use training-only scaling when
     comparing coefficients on features with different units.
+
+    Attributes
+    ----------
+    coef_, intercept_ : ndarray, float
+        Fitted slopes and intercept.
     """
 
     def __init__(self, *, alpha: float = 1.0) -> None:
         self.alpha = alpha
 
     def fit(self, features: ArrayLike, targets: ArrayLike) -> Self:
-        """Fit slopes and recover the intercept from the training means."""
+        """Fit the regularized affine model with an unpenalized intercept.
+
+        Parameters
+        ----------
+        features : array-like of shape (n_samples, n_features)
+            Finite numeric features in the expected column order.
+        targets : array-like of shape (n_samples,)
+            One numeric response per row.
+
+        Returns
+        -------
+        self : RidgeWinsRegressor
+            Fitted estimator.
+        """
         if not np.isfinite(self.alpha) or self.alpha <= 0:
             raise ValueError("alpha must be finite and positive")
         x = np.asarray(features, dtype=float)
@@ -54,7 +72,18 @@ class RidgeWinsRegressor(RegressorMixin, BaseEstimator):
         return self
 
     def predict(self, features: ArrayLike) -> NDArray[np.float64]:
-        """Return the predicted response in wins for each row."""
+        """Predict one output per row.
+
+        Parameters
+        ----------
+        features : array-like of shape (n_samples, n_features)
+            Finite numeric features in the expected column order.
+
+        Returns
+        -------
+        ndarray of shape (n_samples,)
+            Continuous predictions.
+        """
         if not hasattr(self, "coef_"):
             raise RuntimeError("fit must be called before predict")
         x = np.asarray(features, dtype=float)
