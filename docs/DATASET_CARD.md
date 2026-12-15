@@ -32,7 +32,7 @@ The raw schema is one team perspective per completed game, keyed by season, team
 
 ## Data handling and remaining work
 
-The project uses team-level facts. It has no need for player-level or sensitive attributes. The template keeps authorized raw files in ignored `data/local/` and reserves `data/fixtures/` for a small CI-safe fixture. Use constructed records to test duplicate keys, missing fields, game 21 exclusion, Cup eligibility and a sixth-place tie. No raw files or fixtures were added in this audit. See [template data rules](../data/README.md) and [security policy](../SECURITY.md).
+The project uses team-level facts. It has no need for player-level or sensitive attributes. The template keeps authorized raw files in ignored `data/local/` and reserves `data/fixtures/` for a small CI-safe fixture. Use constructed records to test duplicate keys, missing fields, game 21 exclusion, Cup eligibility and a sixth-place tie. No raw files or fixtures were added in this audit. See [data setup](../data/README.md) and [private reporting](../README.md#private-reporting).
 
 The two-game check supports retaining the provisional 20-game boundary. Before expanding to multiple seasons, identify a source with documented permission for the intended training and sharing workflow, confirm rank availability for each season, and document scope, retrieval method and version or checksum. Audit short seasons, schedule-rule changes and franchise identifiers before admitting additional observations. Pipeline and fixture implementation belong to Milestone 2.
 

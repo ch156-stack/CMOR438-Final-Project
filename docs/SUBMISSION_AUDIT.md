@@ -1,8 +1,6 @@
 # Submission evidence audit
 
-This audit follows the seven scoring areas in the updated rubric. The
-[course assignment](../ASSIGNMENT.md) contains additional product and
-operations deliverables. Confirm which of those apply to the submission.
+This audit follows the seven scoring areas in the updated rubric. The instructor’s assignment also lists product and operations deliverables.
 
 | Rubric area | Evidence | Final review |
 | --- | --- | --- |
