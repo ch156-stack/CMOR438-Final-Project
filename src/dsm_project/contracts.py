@@ -74,7 +74,7 @@ class ProjectDataset:
 
 @runtime_checkable
 class DatasetAdapter(Protocol):
-    """Boundary every example or student dataset must implement."""
+    """Interface for loading a configured project dataset."""
 
     def load(self, config: ProjectConfig) -> ProjectDataset:
         """Load, declare, and validate a project dataset."""

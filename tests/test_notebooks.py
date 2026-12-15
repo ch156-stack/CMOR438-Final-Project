@@ -9,14 +9,14 @@ from nbclient import NotebookClient
 
 PROJECT_ROOT = Path(__file__).parents[1]
 NOTEBOOKS = (
-    "01_final_wins_regression.ipynb",
-    "02_conference_tier_classification.ipynb",
-    "03_offensive_team_styles.ipynb",
+    ("01_final_wins_regression.ipynb", "nba-modern-wins.toml"),
+    ("02_conference_tier_classification.ipynb", "nba-tiers.toml"),
+    ("03_offensive_team_styles.ipynb", "nba-style.toml"),
 )
 
 
-@pytest.mark.parametrize("name", NOTEBOOKS)
-def test_nba_notebook_contract(name: str) -> None:
+@pytest.mark.parametrize("name, config", NOTEBOOKS)
+def test_nba_notebook_contract(name: str, config: str) -> None:
     notebook = nbformat.read(PROJECT_ROOT / "notebooks" / name, as_version=4)
     nbformat.validate(notebook)
     markdown = [cell.source for cell in notebook.cells if cell.cell_type == "markdown"]
@@ -26,7 +26,8 @@ def test_nba_notebook_contract(name: str) -> None:
     assert markdown[0].startswith("# ")
     assert "STUDENT WORK" not in "\n".join(markdown)
     assert "from dsm_project." in source
-    assert "configs/example.toml" not in source
+    assert f"configs/{config}" in source
+    assert (PROJECT_ROOT / "configs" / config).is_file()
     assert notebook.metadata.kernelspec.name == "dsm-project"
     assert all(cell.execution_count is None and not cell.outputs for cell in code)
     assert all(text.count("$$") % 2 == 0 for text in markdown)
@@ -36,7 +37,7 @@ def test_nba_notebook_contract(name: str) -> None:
     os.environ.get("RUN_NBA_NOTEBOOKS") != "1",
     reason="Set RUN_NBA_NOTEBOOKS=1 with the audited NBA development exports",
 )
-@pytest.mark.parametrize("name", NOTEBOOKS)
+@pytest.mark.parametrize("name", [name for name, _ in NOTEBOOKS])
 def test_nba_notebook_executes_from_clean_kernel(name: str) -> None:
     notebook = nbformat.read(PROJECT_ROOT / "notebooks" / name, as_version=4)
     NotebookClient(

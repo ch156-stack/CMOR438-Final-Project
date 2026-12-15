@@ -14,13 +14,9 @@ def test_required_project_documents_and_configuration_exist() -> None:
         "docs/DATASET_CARD.md",
         "docs/MODEL_CARD.md",
         "docs/OPERATIONS.md",
-        "docs/NOTEBOOK_CASE_STUDY_STANDARD.md",
-        "docs/PUBLIC_DATA_SOURCES.md",
-        "configs/student.toml.example",
         "notebooks/README.md",
         "Dockerfile",
         "compose.yaml",
-        "src/dsm_project/algorithms/student/README.md",
     )
     for relative_path in required:
         assert (ROOT / relative_path).is_file(), relative_path

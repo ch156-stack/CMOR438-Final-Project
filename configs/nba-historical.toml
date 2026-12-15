@@ -18,7 +18,7 @@ name = "Final regular-season wins"
 metric = "root_mean_squared_error"
 
 [split]
-# Required by the template config loader. This fixed baseline fits no parameters.
+# The loader requires this value. The historical experiment uses the season lists below.
 test_fraction = 0.25
 train_seasons = [2011]
 validation_seasons = [2014]

@@ -25,7 +25,7 @@ class ProjectConfig:
         return self.path.resolve().parent.parent
 
 
-def load_config(path: str | Path = "configs/example.toml") -> ProjectConfig:
+def load_config(path: str | Path = "configs/nba-fixture.toml") -> ProjectConfig:
     """Load the TOML project configuration and validate required sections.
 
     Parameters

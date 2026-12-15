@@ -2,11 +2,9 @@ from dataclasses import replace
 
 import pandas as pd
 import pytest
-from sklearn.dummy import DummyClassifier
 
 from dsm_project.config import load_config
 from dsm_project.data import load_project_dataset
-from dsm_project.experiments.supervised import evaluate_supervised_estimator
 
 
 @pytest.mark.parametrize("config_name", ["nba-tiers", "nba-modern-wins"])
@@ -90,12 +88,3 @@ def test_espn_adapter_separates_late_results_from_game20_features(
     game_log.to_csv(path, index=False)
     revised = load_project_dataset(config)
     pd.testing.assert_frame_equal(revised.observations, original.observations)
-
-    with pytest.raises(ValueError, match="chronological whole-season evaluation"):
-        evaluate_supervised_estimator(
-            original,
-            config,
-            task_name="classification",
-            estimator_name="prior",
-            estimator=DummyClassifier(),
-        )

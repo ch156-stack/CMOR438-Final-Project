@@ -12,10 +12,13 @@ This audit follows the seven scoring areas in the updated rubric. The instructor
 | Data, evaluation, and judgment · 5 points | [Dataset card](DATASET_CARD.md), [selection freeze](decisions/0003-model-selection-freeze.md), and [reserved-season evidence](RESERVED_SEASON_EVALUATION.md). | Preserve limits on upstream reuse, season-level dependence, and middle-tier error. Separate development from reserved-season performance. |
 | Git and collaboration · 5 points | [Ownership and review workflow](TEAM_OWNERSHIP.md), [selection PR](https://github.com/ch156-stack/CMOR438-Final-Project/pull/57), and [reproducibility PR](https://github.com/ch156-stack/CMOR438-Final-Project/pull/63). | Check the final PR's CI and self-review, and confirm the submission branch has the intended commits. |
 
-The container check starts the NBA browser and API with synthetic bundles. Project quality runs a
-synthetic NBA wins smoke check covering the cutoff, model fit, artifact
-round trip, and in-process API prediction. The NBA evidence also covers
-local scoring and verified model bundles. The
-[model card](MODEL_CARD.md) and [operations plan](OPERATIONS.md) retain
-template fields. If the separate assignment applies in full, complete those
-documents and verify monitoring, rollback, and release evidence.
+The container check exercises the NBA browser and API with synthetic bundles.
+The NBA smoke script also exercises the paired prediction API.
+The [model card](MODEL_CARD.md) reports the frozen NBA model results.
+The [operations record](OPERATIONS.md) documents service verification, diagnosis,
+and the rollback procedure. Live rollback, incident evidence, and a tagged
+release remain open evidence items.
+
+The package manifest and lockfile record the dependencies used by this checkout.
+The project contains its implementation under `src/dsm_project/`. The
+applicability of a separate reviewed course-package release remains unresolved.

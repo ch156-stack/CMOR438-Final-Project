@@ -1,5 +1,5 @@
 name: Project task
-description: Propose one bounded scientific or engineering contribution.
+description: Propose one focused change to the NBA analytics project.
 title: "[Task]: "
 labels: ["project-task"]
 body:
@@ -7,7 +7,7 @@ body:
     id: need
     attributes:
       label: User or scientific need
-      description: Who needs this, and what becomes possible?
+      description: Which NBA analysis or project workflow will this improve?
     validations:
       required: true
   - type: textarea
@@ -21,7 +21,7 @@ body:
     id: evidence
     attributes:
       label: Verification plan
-      description: Name tests, comparisons, datasets, and review evidence.
+      description: Name the NBA tests, notebooks, or experiment results that will verify the change.
     validations:
       required: true
   - type: textarea

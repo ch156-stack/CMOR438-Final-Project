@@ -1,4 +1,4 @@
-name: Release verified project artifacts
+name: Release NBA project package
 
 on:
   push:
