@@ -26,6 +26,13 @@ class BatchLinearRegressor(RegressorMixin, BaseEstimator):
     This transparent implementation is intended for mathematical verification,
     not as a claim of production superiority over mature numerical libraries.
     Scale features before fitting when their units differ substantially.
+
+    Attributes
+    ----------
+    coef_, intercept_ : ndarray, float
+        Fitted slopes and intercept.
+    loss_history_ : ndarray
+        Half mean squared error before each update.
     """
 
     def __init__(
@@ -46,7 +53,20 @@ class BatchLinearRegressor(RegressorMixin, BaseEstimator):
         self.tolerance = float(tolerance)
 
     def fit(self, features: ArrayLike, targets: ArrayLike) -> Self:
-        """Fit the affine model and retain a reproducible objective trace."""
+        """Fit the affine model by full-batch gradient descent.
+
+        Parameters
+        ----------
+        features : array-like of shape (n_samples, n_features)
+            Finite numeric features in the expected column order.
+        targets : array-like of shape (n_samples,)
+            One numeric response per row.
+
+        Returns
+        -------
+        self : BatchLinearRegressor
+            Fitted estimator.
+        """
 
         array = np.asarray(features, dtype=float)
         target_array = np.asarray(targets, dtype=float)
@@ -81,7 +101,18 @@ class BatchLinearRegressor(RegressorMixin, BaseEstimator):
         return self
 
     def predict(self, features: ArrayLike) -> NDArray[np.float64]:
-        """Predict the continuous response for each input row."""
+        """Predict one output per row.
+
+        Parameters
+        ----------
+        features : array-like of shape (n_samples, n_features)
+            Finite numeric features in the expected column order.
+
+        Returns
+        -------
+        ndarray of shape (n_samples,)
+            Continuous predictions.
+        """
 
         if not hasattr(self, "coef_"):
             raise RuntimeError("fit must be called before predict")

@@ -38,7 +38,20 @@ class DensityClusterer(ClusterMixin, BaseEstimator):
         self.min_samples = min_samples
 
     def fit(self, features: ArrayLike, y: ArrayLike | None = None) -> Self:
-        """Find core points and expand clusters in training row order."""
+        """Find core points and expand clusters in training row order.
+
+        Parameters
+        ----------
+        features : array-like of shape (n_samples, n_features)
+            Finite numeric features in the expected column order.
+        y : array-like or None
+            Optional labels ignored by this unsupervised estimator.
+
+        Returns
+        -------
+        self : DensityClusterer
+            Fitted estimator.
+        """
         if not np.isfinite(self.eps) or self.eps <= 0:
             raise ValueError("eps must be finite and positive")
         if not isinstance(self.min_samples, int) or self.min_samples < 1:
@@ -65,10 +78,21 @@ class DensityClusterer(ClusterMixin, BaseEstimator):
         return self
 
     def assign_to_core(self, features: ArrayLike) -> NDArray[np.int_]:
-        """Assign new rows to their nearest fitted core within the radius.
+        """Assign rows to the nearest fitted core point within the radius.
 
-        This out-of-sample extension keeps the fitted partition fixed. Equal
-        distances favor the earliest training core and unmatched rows are noise.
+        Parameters
+        ----------
+        features : array-like of shape (n_samples, n_features)
+            Finite numeric features in the expected column order.
+
+        Returns
+        -------
+        ndarray of shape (n_samples,)
+            Cluster indices, with -1 for unmatched rows.
+
+        Notes
+        -----
+        Equal distances favor the earliest fitted core point.
         """
         check_is_fitted(self, "components_")
         x = validate_data(self, features, reset=False, dtype=float)

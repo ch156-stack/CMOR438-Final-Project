@@ -28,14 +28,49 @@ def softmax_loss_gradient(
 
 
 class SoftmaxClassifier(ClassifierMixin, BaseEstimator):
-    """Fit multiclass logistic regression by full-batch gradient descent."""
+    """Fit multiclass logistic regression by full-batch gradient descent.
 
-    def __init__(self, *, alpha: float = 0.1, max_iter: int = 10000, tol: float = 1e-8):
+    Parameters
+    ----------
+    alpha : float
+        Positive L2 coefficient for slopes.
+    max_iter : int
+        Maximum number of gradient checks.
+    tol : float
+        Maximum absolute gradient component for convergence.
+
+    Attributes
+    ----------
+    classes_ : ndarray
+        Sorted labels in probability column order.
+    coef_, intercept_ : ndarray
+        Class slopes of shape (n_classes, n_features) and class intercepts.
+    n_iter_ : int
+        Gradient checks performed during fitting.
+    """
+
+    def __init__(
+        self, *, alpha: float = 0.1, max_iter: int = 10000, tol: float = 1e-8
+    ) -> None:
         self.alpha = alpha
         self.max_iter = max_iter
         self.tol = tol
 
     def fit(self, features: ArrayLike, targets: ArrayLike) -> Self:
+        """Fit multiclass weights using regularized cross-entropy.
+
+        Parameters
+        ----------
+        features : array-like of shape (n_samples, n_features)
+            Finite numeric features in the expected column order.
+        targets : array-like of shape (n_samples,)
+            One class label per row.
+
+        Returns
+        -------
+        self : SoftmaxClassifier
+            Fitted estimator.
+        """
         if not np.isfinite(self.alpha) or self.alpha <= 0:
             raise ValueError("alpha must be finite and positive")
         if not isinstance(self.max_iter, int) or self.max_iter <= 0:
@@ -63,11 +98,35 @@ class SoftmaxClassifier(ClassifierMixin, BaseEstimator):
         self.n_iter_ = _iteration
         return self
 
-    def predict_proba(self, features: ArrayLike) -> NDArray:
+    def predict_proba(self, features: ArrayLike) -> NDArray[np.float64]:
+        """Estimate class probabilities for each row.
+
+        Parameters
+        ----------
+        features : array-like of shape (n_samples, n_features)
+            Finite numeric features in the expected column order.
+
+        Returns
+        -------
+        ndarray of shape (n_samples, n_classes)
+            Probabilities in classes_ order.
+        """
         check_is_fitted(self, "classes_")
         x = validate_data(self, features, reset=False, dtype=float)
         return np.exp(_log_probabilities(x @ self.coef_.T + self.intercept_))
 
     def predict(self, features: ArrayLike) -> NDArray:
+        """Predict one output per row.
+
+        Parameters
+        ----------
+        features : array-like of shape (n_samples, n_features)
+            Finite numeric features in the expected column order.
+
+        Returns
+        -------
+        ndarray of shape (n_samples,)
+            Predicted class labels.
+        """
         probabilities = self.predict_proba(features)
         return self.classes_[probabilities.argmax(axis=1)]

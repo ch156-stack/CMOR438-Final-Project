@@ -24,7 +24,32 @@ def _fill_empty_clusters(labels: NDArray, distances: NDArray, count: int) -> Non
 
 
 class LloydKMeans(ClusterMixin, BaseEstimator):
-    """Fit k-means until nearest-centroid assignments stabilize."""
+    """Fit k-means until nearest-centroid assignments stabilize.
+
+    Parameters
+    ----------
+    n_clusters : int
+        Number of centers.
+    max_iter : int
+        Maximum assignment passes.
+    random_state : int
+        Seed for random initialization.
+    initial_centers : array-like or None
+        Optional starting centers of shape (n_clusters, n_features).
+
+    Attributes
+    ----------
+    cluster_centers_ : ndarray
+        Final centers of shape (n_clusters, n_features).
+    labels_ : ndarray
+        Cluster index for each training row.
+    initial_centers_ : ndarray
+        Starting centers used for this fit.
+    inertia_ : float
+        Sum of squared distances to the assigned centers.
+    n_iter_ : int
+        Number of assignment passes.
+    """
 
     def __init__(
         self,
@@ -33,13 +58,27 @@ class LloydKMeans(ClusterMixin, BaseEstimator):
         max_iter: int = 300,
         random_state: int = 438,
         initial_centers: ArrayLike | None = None,
-    ):
+    ) -> None:
         self.n_clusters = n_clusters
         self.max_iter = max_iter
         self.random_state = random_state
         self.initial_centers = initial_centers
 
-    def fit(self, features: ArrayLike, y=None) -> Self:
+    def fit(self, features: ArrayLike, y: ArrayLike | None = None) -> Self:
+        """Fit the cluster centers and training assignments.
+
+        Parameters
+        ----------
+        features : array-like of shape (n_samples, n_features)
+            Finite numeric features in the expected column order.
+        y : array-like or None
+            Optional labels ignored by this unsupervised estimator.
+
+        Returns
+        -------
+        self : LloydKMeans
+            Fitted estimator.
+        """
         x = validate_data(self, features, dtype=float)
         unique = np.unique(x, axis=0)
         if not isinstance(self.n_clusters, int) or not 1 <= self.n_clusters <= len(
@@ -79,7 +118,19 @@ class LloydKMeans(ClusterMixin, BaseEstimator):
             previous = labels
         raise RuntimeError("K-means assignments did not stabilize")
 
-    def predict(self, features: ArrayLike) -> NDArray:
+    def predict(self, features: ArrayLike) -> NDArray[np.int_]:
+        """Predict one output per row.
+
+        Parameters
+        ----------
+        features : array-like of shape (n_samples, n_features)
+            Finite numeric features in the expected column order.
+
+        Returns
+        -------
+        ndarray of shape (n_samples,)
+            Index of the nearest fitted center.
+        """
         check_is_fitted(self, "cluster_centers_")
         x = validate_data(self, features, reset=False, dtype=float)
         return _squared_distances(x, self.cluster_centers_).argmin(axis=1)

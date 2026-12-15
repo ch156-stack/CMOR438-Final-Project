@@ -52,7 +52,20 @@ class SquaredErrorTreeRegressor(RegressorMixin, BaseEstimator):
         self.min_samples_leaf = min_samples_leaf
 
     def fit(self, features: ArrayLike, targets: ArrayLike) -> Self:
-        """Grow a tree from a feature matrix and a one-dimensional response."""
+        """Grow the squared-error tree from numeric responses.
+
+        Parameters
+        ----------
+        features : array-like of shape (n_samples, n_features)
+            Finite numeric features in the expected column order.
+        targets : array-like of shape (n_samples,)
+            One numeric response per row.
+
+        Returns
+        -------
+        self : SquaredErrorTreeRegressor
+            Fitted estimator.
+        """
         if not isinstance(self.max_depth, int) or self.max_depth < 0:
             raise ValueError("max_depth must be a nonnegative integer")
         if not isinstance(self.min_samples_leaf, int) or self.min_samples_leaf < 1:
@@ -106,7 +119,18 @@ class SquaredErrorTreeRegressor(RegressorMixin, BaseEstimator):
         )
 
     def predict(self, features: ArrayLike) -> NDArray[np.float64]:
-        """Return one fitted leaf mean per input row."""
+        """Predict one output per row.
+
+        Parameters
+        ----------
+        features : array-like of shape (n_samples, n_features)
+            Finite numeric features in the expected column order.
+
+        Returns
+        -------
+        ndarray of shape (n_samples,)
+            Continuous predictions.
+        """
         check_is_fitted(self, "tree_")
         x = validate_data(self, features, reset=False, dtype=float)
         return np.asarray([self.tree_.predict(row) for row in x])
