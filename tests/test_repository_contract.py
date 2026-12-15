@@ -5,13 +5,11 @@ from pathlib import Path
 ROOT = Path(__file__).parents[1]
 
 
-def test_required_student_guidance_and_product_boundaries_exist() -> None:
+def test_required_project_documents_and_configuration_exist() -> None:
     required = (
-        "ASSIGNMENT.md",
-        "START_HERE.md",
+        "README.md",
         "docs/SUBMISSION_AUDIT.md",
-        "PROJECT_CHECKLIST.md",
-        "MILESTONES.md",
+        "docs/RESERVED_SEASON_EVALUATION.md",
         "docs/PRODUCT_CONTRACT.md",
         "docs/DATASET_CARD.md",
         "docs/MODEL_CARD.md",

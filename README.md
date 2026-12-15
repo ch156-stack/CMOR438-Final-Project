@@ -114,3 +114,9 @@ project or obtained from a trusted source.
 To try the same service with synthetic bundles, run `docker compose up --build`
 from the repository root. The container uses constructed training inputs to
 verify the interface. Use the frozen bundles for the audited NBA forecasts.
+
+## Private reporting
+
+Contact the repository owner privately through the course communication
+channel for credentials, private student information, restricted data, or
+security concerns. Keep sensitive details out of issues, pull requests, and logs.
