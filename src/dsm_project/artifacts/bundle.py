@@ -3,18 +3,12 @@
 from __future__ import annotations
 
 import json
-import platform
-from dataclasses import asdict, dataclass
-from datetime import UTC, datetime
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import joblib
 from sklearn.base import BaseEstimator
-
-from dsm_project.config import ProjectConfig
-from dsm_project.contracts import ProjectDataset
-from dsm_project.experiments.supervised import ExperimentResult
 
 
 @dataclass(frozen=True)
@@ -23,37 +17,6 @@ class ModelBundle:
 
     estimator: BaseEstimator
     metadata: dict[str, Any]
-
-
-def save_bundle(
-    result: ExperimentResult,
-    dataset: ProjectDataset,
-    config: ProjectConfig,
-    directory: str | Path,
-) -> Path:
-    """Write a model and human-readable metadata into one artifact directory."""
-
-    output = Path(directory)
-    output.mkdir(parents=True, exist_ok=True)
-    model_path = output / "model.joblib"
-    metadata_path = output / "metadata.json"
-    joblib.dump(result.estimator, model_path)
-    metadata = {
-        "schema_version": 1,
-        "created_at": datetime.now(tz=UTC).isoformat(),
-        "model_name": result.model_name,
-        "task_name": result.task_name,
-        "metric_name": result.metric_name,
-        "metric_value": result.metric_value,
-        "train_rows": result.train_rows,
-        "test_rows": result.test_rows,
-        "feature_names": list(result.feature_names),
-        "dataset": asdict(dataset.provenance),
-        "configuration": str(config.path),
-        "python_version": platform.python_version(),
-    }
-    metadata_path.write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n")
-    return output
 
 
 def load_bundle(directory: str | Path) -> ModelBundle:

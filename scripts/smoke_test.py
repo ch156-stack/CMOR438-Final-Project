@@ -6,16 +6,16 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 import pandas as pd
+from build_nba_service_fixture import build_fixture
 from fastapi.testclient import TestClient
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from dsm_project.algorithms.registry import create_student_algorithm
-from dsm_project.artifacts import load_bundle, save_bundle
+from dsm_project.artifacts import load_bundle
 from dsm_project.config import load_config
 from dsm_project.data import load_project_dataset
-from dsm_project.experiments.supervised import ExperimentResult
-from dsm_project.service import create_app
+from dsm_project.service.nba import create_nba_app
 
 
 def synthetic_games() -> pd.DataFrame:
@@ -77,31 +77,28 @@ def main() -> None:
         model = make_pipeline(StandardScaler(), create_student_algorithm(model_name))
         model.fit(train[features], train[target])
         x = holdout[features]
-        actual = holdout[target].to_numpy()
         predictions = model.predict(x)
         np.testing.assert_allclose(predictions, [39], atol=1e-5)
-        result = ExperimentResult(
-            model_name=model_name,
-            task_name="regression",
-            metric_name=task.metric,
-            metric_value=float(np.sqrt(np.mean((actual - predictions) ** 2))),
-            train_rows=len(train),
-            test_rows=len(holdout),
-            feature_names=task.feature_columns,
-            estimator=model,
-            holdout_features=x,
-            observed=actual,
-            predictions=predictions,
-        )
-        bundle_path = save_bundle(result, dataset, config, Path(directory) / "bundle")
-        reloaded = load_bundle(bundle_path)
+        bundle_path = Path(directory) / "bundle"
+        build_fixture(bundle_path, fitted_wins=model)
+        reloaded = load_bundle(bundle_path / "regression")
         np.testing.assert_array_equal(reloaded.estimator.predict(x), predictions)
-        with TestClient(create_app(bundle_path)) as client:
-            client.get("/health").raise_for_status()
-            response = client.post("/predict", json={"rows": x.to_numpy().tolist()})
+        with TestClient(create_nba_app(bundle_path)) as client:
+            health = client.get("/health")
+            health.raise_for_status()
+            response = client.post(
+                "/predict",
+                json={
+                    "wins": int(x.iloc[0]["wins"]),
+                    "mean_scoring_margin": float(x.iloc[0]["mean_scoring_margin"]),
+                },
+            )
             response.raise_for_status()
-            assert response.json()["model_name"] == model_name
-            np.testing.assert_allclose(response.json()["predictions"], predictions)
+            forecast = response.json()
+            assert forecast["model_ids"] == health.json()["model_ids"]
+            np.testing.assert_allclose(forecast["projected_final_wins"], predictions[0])
+            assert set(forecast["tier_probabilities"]) == {"top", "middle", "bottom"}
+            np.testing.assert_allclose(sum(forecast["tier_probabilities"].values()), 1)
     print("NBA fixture smoke test passed.")
 
 

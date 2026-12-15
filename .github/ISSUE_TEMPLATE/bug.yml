@@ -1,5 +1,5 @@
 name: Bug report
-description: Report reproducible incorrect behavior without sensitive data.
+description: Report a reproducible problem with the NBA forecasts, notebooks, or service.
 title: "[Bug]: "
 labels: ["bug"]
 body:
@@ -19,7 +19,7 @@ body:
     id: reproduction
     attributes:
       label: Minimal reproduction
-      description: Include commands and safe fixture data, never secrets or private records.
+      description: Include the command, notebook, or API request that reproduces the issue. Use synthetic inputs and omit secrets and private records.
     validations:
       required: true
   - type: textarea

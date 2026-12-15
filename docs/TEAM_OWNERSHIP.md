@@ -1,38 +1,12 @@
-# Team ownership and integration
+# NBA project ownership and review
 
-## Participants
+`ch156-stack` is the sole participant and owns the wins, conference-tier, and
+offensive-style analyses, along with their integration, tests, documentation,
+and service maintenance.
 
-- `ch156-stack` (sole participant)
-
-## Shared core
-
-`ch156-stack` owns proposal decisions, integration with the course template, and verification before review. The rubric permits the sole author to review their own work. Review comments identify self-review explicitly.
-
-## Issue and review workflow
-
-For each coherent project change, check for a GitHub issue before starting, use a feature branch, and link the issue with `Closes #<number>` in the pull request. Record the checks actually run and document self-review as self-review. If an issue, PR, or review step still needs the repository owner's action, call it out in the handoff.
-
-### Proposal issue
-
-[Issue #7](https://github.com/ch156-stack/CMOR438-Final-Project/issues/7) tracks the proposal. Use `Closes #7` in the proposal PR description.
-
-**Title** — Propose NBA team-season forecasting scope
-
-Build a course project that estimates final regular-season wins and the probability of a top-six conference finish. Each prediction uses one team-season snapshot immediately after the team's 20th completed regular-season game. Final wins and conference finish are attached separately as labels.
-
-- [ ] Review the product contract, dataset card, ownership record, and scope decision.
-- [ ] Check that features use only information available at the cutoff and that evaluation keeps whole seasons together.
-- [ ] Document source permissions, historical coverage, and unresolved standings labels.
-- [ ] Link the proposal PR and record its verification results and self-review.
-
-## Individual vertical slices
-
-`ch156-stack` owns the team-season snapshot and final-wins forecast slice, including its data and experiment interfaces, cutoff tests, and documentation. As the sole participant, `ch156-stack` also owns the conference-tier and style investigations and their integration. Add issue and PR links when available.
-
-## Integration and conflict history
-
-The scope proposal records the decision to keep the template's configured experiment path and evaluate NBA snapshots in chronological season partitions. Record subsequent integration decisions with their evidence as they occur.
-
-## Maintenance responsibility
-
-`ch156-stack` investigates data, model, service, CI, and documentation defects through final review and owns reproduction and rollback evidence.
+Changes proceed through linked issues and feature-branch pull requests.
+Record the verification actually run and identify solo review as self-review.
+The [proposal issue](https://github.com/ch156-stack/CMOR438-Final-Project/issues/7),
+[selection PR](https://github.com/ch156-stack/CMOR438-Final-Project/pull/57), and
+[reproducibility PR](https://github.com/ch156-stack/CMOR438-Final-Project/pull/63)
+record that workflow.

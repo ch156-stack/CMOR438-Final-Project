@@ -12,21 +12,23 @@ from sklearn.preprocessing import StandardScaler
 from dsm_project.algorithms.registry import create_student_algorithm
 
 
-def build_fixture(directory: Path) -> None:
-    """Fit both project estimator types on invented team snapshots."""
+def build_fixture(directory: Path, *, fitted_wins=None) -> None:
+    """Write synthetic NBA bundles, optionally reusing a fitted wins model."""
     x = pd.DataFrame(
         {
             "wins": [3, 5, 7, 9, 11, 13, 15, 17],
             "mean_scoring_margin": [-12, -8, -5, 0, 2, 5, 8, 12],
         }
     )
-    wins = make_pipeline(
-        StandardScaler(), create_student_algorithm("batch_linear_regression")
-    )
+    wins = fitted_wins
+    if wins is None:
+        wins = make_pipeline(
+            StandardScaler(), create_student_algorithm("batch_linear_regression")
+        )
+        wins.fit(x, [20, 25, 30, 39, 43, 50, 58, 65])
     tiers = create_student_algorithm(
         "bagged_tree", n_estimators=12, min_samples_leaf=1, random_state=438
     )
-    wins.fit(x, [20, 25, 30, 39, 43, 50, 58, 65])
     tiers.fit(
         x, ["bottom", "bottom", "bottom", "middle", "middle", "top", "top", "top"]
     )

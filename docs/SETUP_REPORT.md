@@ -1,6 +1,6 @@
-# Milestone 0 setup report
+# NBA setup verification
 
-Verified a temporary clone of the [professor's public template](https://github.com/RandyRDavila/Data-Science-Machine-Learning-Project-Template/tree/27ba89c855c69069ce32229fbc46cf84798505e8) at commit `27ba89c855c69069ce32229fbc46cf84798505e8`. The VS Code workspace contained planning material only. The course repository for submission has yet to be verified. Local tools were Apple Git 2.50.1, uv 0.11.19 and CPython 3.12.10.
+Verified a temporary clone of the [professor's public template](https://github.com/RandyRDavila/Data-Science-Machine-Learning-Project-Template/tree/27ba89c855c69069ce32229fbc46cf84798505e8) at commit `27ba89c855c69069ce32229fbc46cf84798505e8`. The VS Code workspace contained planning material only. The submission checkout and clean NBA reproduction were verified in the later checks below. Local tools were Apple Git 2.50.1, uv 0.11.19 and CPython 3.12.10.
 
 | README command | Result |
 | --- | --- |
@@ -18,12 +18,6 @@ The retry retained the Starlette TestClient deprecation warning. A post-run Git 
 
 The local `CMOR438-Final-Project` checkout was tested at commit `0a4cd85481ddfecbdf5c74cd7c1b000315fe7d55`. The reported result from `uv run pytest -q` was **63 passed, 1 warning in 29.75s**. The warning was the same Starlette TestClient deprecation observed in the public template baseline.
 
-## Student-repository follow-up
-
-Branch protection is pending. GitHub reported that branch rulesets would not be enforced on this private repository under its current plan. Confirm with the instructor whether to use a course-provided repository or follow the pull-request workflow manually while enforcement is unavailable.
-
-As of November 24, 2026, the repository owner expects GitHub Pro around November 26. Verify that Pro is active, then configure and verify protection for `main` before merging the proposal PR.
-
 ## Proposal branch verification
 
 The owner ran the local checks on `team/nba-product-contract` for [issue #7](https://github.com/ch156-stack/CMOR438-Final-Project/issues/7).
@@ -31,8 +25,6 @@ The owner ran the local checks on `team/nba-product-contract` for [issue #7](htt
 - `uv run ruff check src tests scripts` passed.
 - `uv run pytest -q` passed all 63 tests in 21.69 seconds, with the existing Starlette TestClient deprecation warning.
 - `uv build` produced both the source distribution and wheel. It warned that uv 0.11.19 falls outside the declared uv-build range `>=0.10.9,<0.11`.
-
-Verify GitHub Actions, branch protection, and ownership in the student repository. Record how independent review will work. The local planning drafts can now be reconciled with the student repository.
 
 ## Final clean-checkout verification
 

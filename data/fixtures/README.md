@@ -1,5 +1,7 @@
-# CI fixtures
+# Synthetic NBA game log
 
-Place only small, legally redistributable, non-sensitive test records here.
-Fixtures verify schemas, transformations, and failure behavior; they are not
-evidence that a model generalizes to the full project population.
+`nba-game-log.csv` contains 82 constructed regular-season games for one team.
+Its first 20 games include 15 wins. The season ends with 45 wins. The NBA
+fixture config uses this file to verify snapshot construction and the
+win-rate baseline. Setup, smoke checks, and snapshot tests use it without
+accessing downloaded data.

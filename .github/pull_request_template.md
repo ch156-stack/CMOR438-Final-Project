@@ -1,6 +1,6 @@
 ## Purpose
 
-<!-- What user, scientific, or operational problem does this solve? -->
+<!-- What does this change improve in the NBA project? -->
 
 ## Contract
 
@@ -15,7 +15,7 @@
 - [ ] Targeted tests pass.
 - [ ] `uv run ruff check src tests scripts` passes.
 - [ ] `uv run pytest -q` passes, or omissions are explained.
-- [ ] Changed notebooks restart and run from top to bottom.
+- [ ] Changed NBA notebooks restart and run from top to bottom in the DSM Project kernel, if applicable.
 - [ ] Data provenance, units, schema, and split boundaries are documented.
 - [ ] Reusable behavior is in `src/`, not only notebook state.
 - [ ] No secrets, credentials, private data, or restricted data are included.
@@ -23,8 +23,8 @@
 
 ## Reviewer focus
 
-<!-- Name mathematical, data, security, reliability, or integration risks. -->
+<!-- Record what you reviewed and any remaining risks, such as look-ahead leakage, changes to model results, or prediction API compatibility. -->
 
 ## Related issue
 
-<!-- Use "Closes #123" when merging should close an issue. -->
+<!-- Link the NBA task with the GitHub closing keyword and its issue number when merging should close it. -->

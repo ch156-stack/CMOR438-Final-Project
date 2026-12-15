@@ -1,4 +1,4 @@
-"""Minimal structured logging for the reference service."""
+"""Minimal structured logging for the NBA service."""
 
 from __future__ import annotations
 
